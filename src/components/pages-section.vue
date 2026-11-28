@@ -66,6 +66,16 @@ const encodePageParam = (str: string) =>
   (str.startsWith('/') ? str.slice(1) : str).replaceAll('/', '+')
 
 watch(filteredRows, () => paginate({ page: 1 }))
+
+// The Panel keeps this component when switching to a single page's stats,
+// where the filter button is disabled. Close the filter so no input remains.
+watch(
+  () => rows.value.length <= 1,
+  (single) => {
+    if (single) isSearching.value = false
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
