@@ -62,6 +62,10 @@ class StatsView {
 
     return [
       'component' => 'kirby-stats-main-view',
+      'breadcrumb' => static::breadcrumb(
+        $id,
+        "stats/$intervalParam/{$currentParam}$pageParam",
+      ),
       'props' => [
         'stats' => $stats,
         'labels' => $labels,
@@ -101,9 +105,11 @@ class StatsView {
     ];
 
     $stats = KirbyStats::data($from, $to, $interval, $id);
+    $pageParam = $id ? '/page/' . static::encodePageParam($id) : '';
 
     return [
       'component' => 'kirby-stats-main-view',
+      'breadcrumb' => static::breadcrumb($id, "stats/{$range}$pageParam"),
       'props' => [
         'stats' => $stats,
         'labels' => ['date' => $label],
@@ -126,6 +132,17 @@ class StatsView {
     return $interval->startOf($date) == $date
       ? $date
       : $interval->startOfNext($date);
+  }
+
+  /**
+   * Adds the filtered page to the breadcrumb after the area.
+   */
+  protected static function breadcrumb(?string $id, string $link): array {
+    if (!$id) {
+      return [];
+    }
+
+    return [['label' => Helpers::pathTitle($id), 'link' => $link]];
   }
 
   /**
