@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import browserSection from '../components/browser-section.vue'
 import chartSection from '../components/chart-section.vue'
 import dateNavigation from '../components/date-navigation.vue'
-import osSection from '../components/os-section.vue'
+import metaTable from '../components/meta-table.vue'
 import pagesSection from '../components/pages-section.vue'
 import { Counts, Page, Stats, Totals, Type, Urls } from '../types'
-import LanguageSection from '../components/language-section.vue'
 
 const props = defineProps<{
   stats: Stats
@@ -157,9 +155,19 @@ const reports = computed(() => {
     <k-grid class="kirby-stats-columns">
       <k-column width="1/2">
         <k-section :label="t('arnoson.kirby-stats.devices')">
-          <browser-section :stats="stats" />
-          <os-section :stats="stats" />
-          <language-section v-if="multiLang" :stats="stats" />
+          <meta-table
+            :data="stats.meta.browser"
+            :label="t('arnoson.kirby-stats.browser')"
+          />
+          <meta-table
+            :data="stats.meta.os"
+            :label="t('arnoson.kirby-stats.os')"
+          />
+          <meta-table
+            v-if="multiLang"
+            :data="stats.meta.language"
+            :label="t('arnoson.kirby-stats.language')"
+          />
         </k-section>
       </k-column>
       <k-column width="1/2">
