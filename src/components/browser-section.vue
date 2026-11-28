@@ -16,7 +16,7 @@ const rows = computed<Row[]>(() => {
       visits,
       percent: Math.round(totalVisits ? (visits / totalVisits) * 100 : 0),
     }))
-    .sort((a, b) => b.percent - a.percent)
+    .sort((a, b) => b.visits - a.visits)
 })
 </script>
 

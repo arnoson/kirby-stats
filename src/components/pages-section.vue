@@ -37,7 +37,7 @@ const rows = computed<Row[]>(() => {
       percent: Math.round(totalCount ? (entry[key] / totalCount) * 100 : 0),
       url: props.urls.withPage?.replace('{{slug}}', encodePageParam(entry.id)),
     }))
-    .sort((a, b) => b.percent - a.percent)
+    .sort((a, b) => b.count - a.count)
 })
 
 const filteredRows = computed(() => {
