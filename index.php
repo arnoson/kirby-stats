@@ -13,6 +13,8 @@ App::plugin('arnoson/kirby-stats', [
     'interval' => 'day',
     'sessionDuration' => 60 * 60 * 6, // 6 hours
   ],
+  'assets' => ['stats.js' => __DIR__ . '/stats.js'],
+  'snippets' => ['kirby-stats' => __DIR__ . '/snippets/kirby-stats.php'],
   'routes' => include __DIR__ . '/routes/routes.php',
   'areas' => include __DIR__ . '/areas/areas.php',
   'translations' => A::keyBy(

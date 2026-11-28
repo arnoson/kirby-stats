@@ -6,7 +6,7 @@
   "scripts": {
     "start": "ddev start && npm run dev",
     "dev": "kirbyup serve src/index.ts",
-    "build": "kirbyup src/index.ts && esbuild ./src/stats.js --minify --format=iife --outfile=stats.js && cp stats.js example/assets/stats.js",
+    "build": "kirbyup src/index.ts && esbuild ./src/stats.ts --minify --format=iife --outfile=stats.js",
     "format": "prettier --write .",
     "test": "./vendor/bin/pest",
     "test:format": "prettier --check .",

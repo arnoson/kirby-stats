@@ -17,13 +17,21 @@ composer require arnoson/kirby-stats
 
 ## Usage
 
-Copy the [stats.js](https://github.com/arnoson/kirby-stats/tree/main/stats.js) file from the plugin folder into Kirby's asset folder. Then include the file in your templates:
+Add the tracking script to the `<head>` of your templates:
 
 ```php
-<?= js('assets/stats.js', ['defer']) ?>
+<?php snippet('kirby-stats'); ?>
+```
+
+The snippet loads the plugin's `stats.js` and outputs nothing while the `enabled` option is `false`. Pass extra script attributes, like a CSP nonce, as `attrs`:
+
+```php
+<?php snippet('kirby-stats', ['attrs' => ['nonce' => $nonce]]); ?>
 ```
 
 The script waits for the first click, scroll, key press, mouse move or touch, so most bots aren't counted. Reloads aren't counted either. Client-side navigation through `history.pushState()` and the browser's back and forward buttons counts as a new page view when the path changes. A new query or hash on the same page doesn't.
+
+If you bundle your own scripts, you can copy [stats.js](https://github.com/arnoson/kirby-stats/tree/main/stats.js) or [the source](https://github.com/arnoson/kirby-stats/tree/main/src/stats.ts) instead. Without the snippet, the script sends to `/kirby-stats` on the current host.
 
 Also see the [example folder](https://github.com/arnoson/kirby-stats/tree/main/example) for a full example.
 
