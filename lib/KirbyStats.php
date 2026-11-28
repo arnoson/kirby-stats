@@ -255,6 +255,8 @@ class KirbyStats {
   ) {
     $id ??= 'site://';
     $isSite = $id === 'site://';
+    // The period ends before `$to`, so the next period's first entry isn't
+    // counted.
     $from = $interval->startOf($from);
     $to = $interval->startOf($to);
     $fromTime = $from->getTimestamp();
@@ -265,7 +267,7 @@ class KirbyStats {
     $bindings = $isSite ? [$fromTime, $toTime] : [$fromTime, $toTime, $id];
     $query = "SELECT id, category, key, SUM(value) AS total
       FROM meta
-      WHERE time BETWEEN ? AND ? $where
+      WHERE time >= ? AND time < ? $where
       GROUP BY category, key";
 
     /** @var Collection */
@@ -287,7 +289,7 @@ class KirbyStats {
     $where = $isSite ? '' : 'AND id = ?';
     $bindings = $isSite ? [$fromTime, $toTime] : [$fromTime, $toTime, $id];
     $query = "SELECT * FROM traffic
-        WHERE time BETWEEN ? AND ? $where
+        WHERE time >= ? AND time < ? $where
         ORDER BY time ASC";
 
     /** @var Collection */
@@ -299,7 +301,7 @@ class KirbyStats {
     $where = $isSite ? '' : 'AND id = ?';
     $bindings = $isSite ? [$fromTime, $toTime] : [$fromTime, $toTime, $id];
     $query = "SELECT id, SUM(views) AS total_views, SUM(visits) AS total_visits, SUM(visitors) AS total_visitors from traffic
-      WHERE time BETWEEN ? AND ? $where
+      WHERE time >= ? AND time < ? $where
       GROUP BY id";
 
     /** @var Collection */
