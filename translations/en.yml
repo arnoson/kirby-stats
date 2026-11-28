@@ -12,22 +12,16 @@ device.mobile: Mobile
 device.tablet: Tablet
 device.other: Other
 browser: Browser
-language: Language
 os: Operating system
 sources: Sources
 source: Source
 direct: Direct
 no-data: No data for this period
 
-# interval
-hour: Hour
-day: Day
+# interval, Kirby translates hour, day, month and year
 week: Week
-month: Month
-year: Year
 
-# range
-today: Today
+# range, Kirby translates today
 7-days: Last 7 days
 30-days: Last 30 days
 12-months: Last 12 months

@@ -1,0 +1,27 @@
+title: Statistikk
+overview: Oversikt
+views: Visninger
+visits: Besøk
+visitors: Besøkende
+views-per-visit: Visninger per besøk
+change: '{change} sammenlignet med forrige periode'
+devices: Enheter
+device: Enhetstype
+device.desktop: Datamaskin
+device.mobile: Mobil
+device.tablet: Nettbrett
+device.other: Annet
+browser: Nettleser
+os: Operativsystem
+sources: Kilder
+source: Kilde
+direct: Direkte
+no-data: Ingen data for denne perioden
+
+# interval, Kirby translates hour, day, month and year
+week: Uke
+
+# range, Kirby translates today
+7-days: Siste 7 dager
+30-days: Siste 30 dager
+12-months: Siste 12 måneder

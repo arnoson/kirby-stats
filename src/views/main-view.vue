@@ -193,7 +193,7 @@ const deviceName = (key: string) =>
           <meta-table
             v-if="multiLang"
             :data="stats.meta.language"
-            :label="t('arnoson.kirby-stats.language')"
+            :label="t('language')"
           />
         </k-section>
       </k-column>

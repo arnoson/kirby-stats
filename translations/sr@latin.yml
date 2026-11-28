@@ -1,0 +1,27 @@
+title: Statistika
+overview: Pregled
+views: Pregledi
+visits: Posete
+visitors: Posetioci
+views-per-visit: Pregledi po poseti
+change: '{change} u odnosu na prethodni period'
+devices: Uređaji
+device: Tip uređaja
+device.desktop: Računar
+device.mobile: Mobilni
+device.tablet: Tablet
+device.other: Ostalo
+browser: Pregledač
+os: Operativni sistem
+sources: Izvori
+source: Izvor
+direct: Direktno
+no-data: Nema podataka za ovaj period
+
+# interval, Kirby translates hour, day, month and year
+week: Nedelja
+
+# range, Kirby translates today
+7-days: Poslednjih 7 dana
+30-days: Poslednjih 30 dana
+12-months: Poslednjih 12 meseci

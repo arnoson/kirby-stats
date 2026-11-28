@@ -1,0 +1,27 @@
+title: 統計
+overview: 概要
+views: ページビュー
+visits: 訪問数
+visitors: 訪問者数
+views-per-visit: 訪問あたりのページビュー
+change: '前の期間比 {change}'
+devices: デバイス
+device: デバイスの種類
+device.desktop: デスクトップ
+device.mobile: モバイル
+device.tablet: タブレット
+device.other: その他
+browser: ブラウザ
+os: オペレーティングシステム
+sources: 参照元
+source: 参照元
+direct: 直接
+no-data: この期間のデータはありません
+
+# interval, Kirby translates hour, day, month and year
+week: 週
+
+# range, Kirby translates today
+7-days: 過去 7 日間
+30-days: 過去 30 日間
+12-months: 過去 12 か月

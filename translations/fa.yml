@@ -1,0 +1,27 @@
+title: آمار
+overview: نمای کلی
+views: بازدیدهای صفحه
+visits: بازدیدها
+visitors: بازدیدکنندگان
+views-per-visit: بازدید صفحه در هر بازدید
+change: '{change} نسبت به دوره قبل'
+devices: دستگاه‌ها
+device: نوع دستگاه
+device.desktop: رایانه رومیزی
+device.mobile: موبایل
+device.tablet: تبلت
+device.other: سایر
+browser: مرورگر
+os: سیستم‌عامل
+sources: منابع
+source: منبع
+direct: مستقیم
+no-data: داده‌ای برای این دوره وجود ندارد
+
+# interval, Kirby translates hour, day, month and year
+week: هفته
+
+# range, Kirby translates today
+7-days: ۷ روز گذشته
+30-days: ۳۰ روز گذشته
+12-months: ۱۲ ماه گذشته

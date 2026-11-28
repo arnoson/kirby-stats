@@ -1,0 +1,27 @@
+title: Tölfræði
+overview: Yfirlit
+views: Flettingar
+visits: Heimsóknir
+visitors: Gestir
+views-per-visit: Flettingar á heimsókn
+change: '{change} miðað við fyrra tímabil'
+devices: Tæki
+device: Tegund tækis
+device.desktop: Borðtölva
+device.mobile: Farsími
+device.tablet: Spjaldtölva
+device.other: Annað
+browser: Vafri
+os: Stýrikerfi
+sources: Uppruni
+source: Uppruni
+direct: Beint
+no-data: Engin gögn fyrir þetta tímabil
+
+# interval, Kirby translates hour, day, month and year
+week: Vika
+
+# range, Kirby translates today
+7-days: Síðustu 7 dagar
+30-days: Síðustu 30 dagar
+12-months: Síðustu 12 mánuðir

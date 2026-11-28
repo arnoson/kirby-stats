@@ -1,0 +1,27 @@
+title: Статистика
+overview: Огляд
+views: Перегляди
+visits: Візити
+visitors: Відвідувачі
+views-per-visit: Переглядів за візит
+change: '{change} порівняно з попереднім періодом'
+devices: Пристрої
+device: Тип пристрою
+device.desktop: Комп’ютер
+device.mobile: Мобільний
+device.tablet: Планшет
+device.other: Інше
+browser: Браузер
+os: Операційна система
+sources: Джерела
+source: Джерело
+direct: Прямі переходи
+no-data: Немає даних за цей період
+
+# interval, Kirby translates hour, day, month and year
+week: Тиждень
+
+# range, Kirby translates today
+7-days: Останні 7 днів
+30-days: Останні 30 днів
+12-months: Останні 12 місяців

@@ -1,0 +1,27 @@
+title: Statistikoj
+overview: Superrigardo
+views: Vidoj
+visits: Vizitoj
+visitors: Vizitantoj
+views-per-visit: Vidoj po vizito
+change: '{change} kompare kun la antaŭa periodo'
+devices: Aparatoj
+device: Tipo de aparato
+device.desktop: Labortablo
+device.mobile: Poŝaparato
+device.tablet: Tabulkomputilo
+device.other: Alia
+browser: Retumilo
+os: Operaciumo
+sources: Fontoj
+source: Fonto
+direct: Rekta
+no-data: Neniuj datumoj por ĉi tiu periodo
+
+# interval, Kirby translates hour, day, month and year
+week: Semajno
+
+# range, Kirby translates today
+7-days: Lastaj 7 tagoj
+30-days: Lastaj 30 tagoj
+12-months: Lastaj 12 monatoj

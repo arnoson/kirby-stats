@@ -81,7 +81,7 @@ To record where a visit came from, send the `Kirby-Stats-Source` header with the
 
 ## Panel
 
-The **Statistics** area starts with an overview of visitors, visits, views and views per visit for the selected period, each compared with the period before. While a period is still running, the comparison covers its finished hours or days and the same stretch of the previous period. The tabs choose the metric for the chart and the pages table. Pages, sources, device types, browsers, operating systems and languages are listed below.
+The **Statistics** area starts with an overview of visitors, visits, views and views per visit for the selected period, each compared with the period before. While a period is still running, the comparison covers its finished hours or days and the same stretch of the previous period. The tabs choose the metric for the chart and the pages table. Pages, sources, device types, browsers, operating systems and languages are listed below. The area is translated into every Panel language Kirby ships.
 
 ## Privacy
 

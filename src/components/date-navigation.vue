@@ -10,9 +10,14 @@ const props = defineProps<{
 
 const panel = window.panel
 
+// Kirby translates these names itself.
+const coreKeys = ['hour', 'day', 'month', 'year', 'today']
+const label = (name: string) =>
+  panel.t(coreKeys.includes(name) ? name : `arnoson.kirby-stats.${name}`)
+
 const options = computed(() => {
   const option = ([name, url]: [string, string]) => ({
-    text: panel.t(`arnoson.kirby-stats.${name}`),
+    text: label(name),
     link: url,
     current: name === props.current,
   })

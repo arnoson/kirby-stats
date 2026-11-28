@@ -1,0 +1,27 @@
+title: Statistiques
+overview: Vue d’ensemble
+views: Pages vues
+visits: Visites
+visitors: Visiteurs
+views-per-visit: Pages vues par visite
+change: '{change} par rapport à la période précédente'
+devices: Appareils
+device: Type d’appareil
+device.desktop: Ordinateur
+device.mobile: Mobile
+device.tablet: Tablette
+device.other: Autre
+browser: Navigateur
+os: Système d’exploitation
+sources: Sources
+source: Source
+direct: Direct
+no-data: Aucune donnée pour cette période
+
+# interval, Kirby translates hour, day, month and year
+week: Semaine
+
+# range, Kirby translates today
+7-days: 7 derniers jours
+30-days: 30 derniers jours
+12-months: 12 derniers mois

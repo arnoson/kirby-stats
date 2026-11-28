@@ -1,0 +1,27 @@
+title: Statistici
+overview: Prezentare generală
+views: Vizualizări
+visits: Vizite
+visitors: Vizitatori
+views-per-visit: Vizualizări per vizită
+change: '{change} față de perioada anterioară'
+devices: Dispozitive
+device: Tip de dispozitiv
+device.desktop: Desktop
+device.mobile: Mobil
+device.tablet: Tabletă
+device.other: Altele
+browser: Browser
+os: Sistem de operare
+sources: Surse
+source: Sursă
+direct: Direct
+no-data: Nu există date pentru această perioadă
+
+# interval, Kirby translates hour, day, month and year
+week: Săptămână
+
+# range, Kirby translates today
+7-days: Ultimele 7 zile
+30-days: Ultimele 30 de zile
+12-months: Ultimele 12 luni

@@ -1,0 +1,27 @@
+title: Estatísticas
+overview: Visão geral
+views: Visualizações
+visits: Visitas
+visitors: Visitantes
+views-per-visit: Visualizações por visita
+change: '{change} face ao período anterior'
+devices: Dispositivos
+device: Tipo de dispositivo
+device.desktop: Computador
+device.mobile: Telemóvel
+device.tablet: Tablet
+device.other: Outro
+browser: Navegador
+os: Sistema operativo
+sources: Fontes
+source: Fonte
+direct: Direto
+no-data: Sem dados para este período
+
+# interval, Kirby translates hour, day, month and year
+week: Semana
+
+# range, Kirby translates today
+7-days: Últimos 7 dias
+30-days: Últimos 30 dias
+12-months: Últimos 12 meses

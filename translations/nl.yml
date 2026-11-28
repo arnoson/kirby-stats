@@ -1,0 +1,27 @@
+title: Statistieken
+overview: Overzicht
+views: Weergaven
+visits: Bezoeken
+visitors: Bezoekers
+views-per-visit: Weergaven per bezoek
+change: '{change} ten opzichte van de vorige periode'
+devices: Apparaten
+device: Apparaattype
+device.desktop: Desktop
+device.mobile: Mobiel
+device.tablet: Tablet
+device.other: Overig
+browser: Browser
+os: Besturingssysteem
+sources: Bronnen
+source: Bron
+direct: Direct
+no-data: Geen gegevens voor deze periode
+
+# interval, Kirby translates hour, day, month and year
+week: Week
+
+# range, Kirby translates today
+7-days: Laatste 7 dagen
+30-days: Laatste 30 dagen
+12-months: Laatste 12 maanden

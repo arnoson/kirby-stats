@@ -1,0 +1,27 @@
+title: Statisztika
+overview: Áttekintés
+views: Megtekintések
+visits: Látogatások
+visitors: Látogatók
+views-per-visit: Megtekintés látogatásonként
+change: '{change} az előző időszakhoz képest'
+devices: Eszközök
+device: Eszköztípus
+device.desktop: Asztali gép
+device.mobile: Mobil
+device.tablet: Táblagép
+device.other: Egyéb
+browser: Böngésző
+os: Operációs rendszer
+sources: Források
+source: Forrás
+direct: Közvetlen
+no-data: Nincs adat erre az időszakra
+
+# interval, Kirby translates hour, day, month and year
+week: Hét
+
+# range, Kirby translates today
+7-days: Elmúlt 7 nap
+30-days: Elmúlt 30 nap
+12-months: Elmúlt 12 hónap

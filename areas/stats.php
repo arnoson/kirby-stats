@@ -47,9 +47,7 @@ class StatsView {
       $interval === Interval::DAY &&
       $current == (new DateTimeImmutable())->setTime(0, 0);
     $labels = [
-      'date' => $isToday
-        ? t('arnoson.kirby-stats.today')
-        : $interval->label($current),
+      'date' => $isToday ? t('today') : $interval->label($current),
     ];
 
     // Stats

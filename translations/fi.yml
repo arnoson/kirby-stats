@@ -1,0 +1,27 @@
+title: Tilastot
+overview: Yleiskatsaus
+views: Näyttökerrat
+visits: Käynnit
+visitors: Kävijät
+views-per-visit: Näyttökertoja käyntiä kohden
+change: '{change} edelliseen jaksoon verrattuna'
+devices: Laitteet
+device: Laitetyyppi
+device.desktop: Tietokone
+device.mobile: Mobiili
+device.tablet: Tabletti
+device.other: Muu
+browser: Selain
+os: Käyttöjärjestelmä
+sources: Lähteet
+source: Lähde
+direct: Suora
+no-data: Ei tietoja tältä ajanjaksolta
+
+# interval, Kirby translates hour, day, month and year
+week: Viikko
+
+# range, Kirby translates today
+7-days: Viimeiset 7 päivää
+30-days: Viimeiset 30 päivää
+12-months: Viimeiset 12 kuukautta
