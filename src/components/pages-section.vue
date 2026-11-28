@@ -78,27 +78,27 @@ watch(
 </script>
 
 <template>
-  <section class="kirby-stats-section">
-    <header class="kirby-stats-section-header">
-      <k-headline>{{ t('pages') }}</k-headline>
-      <k-button
-        :disabled="rows.length <= 1"
-        icon="filter"
-        variant="filled"
-        size="xs"
-        @click="isSearching = !isSearching"
-      >
-        {{ t('filter') }}
-      </k-button>
-    </header>
+  <k-section
+    :label="t('pages')"
+    :buttons="[
+      {
+        icon: 'filter',
+        text: t('filter'),
+        current: isSearching,
+        disabled: rows.length <= 1,
+        responsive: true,
+        click: () => (isSearching = !isSearching),
+      },
+    ]"
+  >
     <k-input
       v-if="isSearching"
-      class="k-models-section-search"
-      type="text"
-      icon="search"
-      placeholder="Filter …"
-      autofocus
+      :autofocus="true"
+      :placeholder="t('filter') + ' …'"
       :value="searchQuery"
+      class="k-modellist-field-search"
+      icon="search"
+      type="text"
       @input="searchQuery = $event"
       @keydown.esc="isSearching = false"
     />
@@ -109,6 +109,7 @@ watch(
         name: { label: t('page'), type: 'kirby-stats-percent', mobile: true },
         count: {
           label: t('arnoson.kirby-stats.' + type) || capitalize(type),
+          align: 'right',
           width: '8em',
           mobile: true,
         },
@@ -118,7 +119,7 @@ watch(
       :empty="t('arnoson.kirby-stats.no-data')"
       @paginate="paginate"
     />
-  </section>
+  </k-section>
 </template>
 
 <style scoped>

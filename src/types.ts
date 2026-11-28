@@ -59,4 +59,5 @@ export type Stats = {
 export type Page = {
   title: string
   id: string
+  link?: string
 }

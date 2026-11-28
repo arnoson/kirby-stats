@@ -4,8 +4,14 @@ import 'chartist/dist/index.css'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Page, Stats, Type } from '../types'
 
-const props = defineProps<{ stats: Stats; type: Type; page?: Page }>()
-const emit = defineEmits<{ (event: 'update:type', value: Type): void }>()
+const props = defineProps<{
+  stats: Stats
+  type: Type
+  page?: Page
+  label: string
+  value: string
+  info?: string
+}>()
 
 let chart: LineChart | undefined
 const chartistContainer = ref(null)
@@ -85,6 +91,11 @@ onBeforeUnmount(() => chart?.detach())
 <template>
   <section class="kirby-stats-section">
     <div class="kirby-stats-chart k-stat">
+      <dl class="kirby-stats-chart-total">
+        <dt class="k-stat-label">{{ label }}</dt>
+        <dd class="k-stat-value">{{ value }}</dd>
+        <dd v-if="info" class="k-stat-info">{{ info }}</dd>
+      </dl>
       <div class="kirby-stats-chartist-container" ref="chartistContainer"></div>
     </div>
   </section>
@@ -93,11 +104,7 @@ onBeforeUnmount(() => chart?.detach())
 <style>
 .kirby-stats-chart {
   overflow: hidden;
-  padding: 0rem 3rem 0.3rem 0.7rem;
-
-  .k-button.active {
-    color: blue;
-  }
+  padding: var(--spacing-3) 3rem 0.3rem 0.7rem;
 
   svg {
     overflow: visible;
@@ -150,12 +157,14 @@ onBeforeUnmount(() => chart?.detach())
   }
 }
 
-.kirby-stats-chartist-container {
-  padding-top: 2rem;
-  height: 400px;
+.kirby-stats-chart-total {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--spacing-3);
 }
 
-.kirby-stats-type-button:not(.active):not(:hover) {
-  color: var(--color-text-dimmed);
+.kirby-stats-chartist-container {
+  padding-top: var(--spacing-6);
+  height: 400px;
 }
 </style>

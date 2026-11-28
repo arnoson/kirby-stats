@@ -59,7 +59,6 @@ class StatsView {
       default => Interval::DAY,
     };
     $stats = KirbyStats::data($from, $to, $dataInterval, $id);
-    $page = $id ? ['id' => $id, 'title' => Helpers::pathTitle($id)] : null;
 
     return [
       'component' => 'kirby-stats-main-view',
@@ -67,8 +66,9 @@ class StatsView {
         'stats' => $stats,
         'labels' => $labels,
         'urls' => $urls,
-        'page' => $page,
+        'page' => static::pageProps($id),
         'multiLang' => kirby()->multilang(),
+        'current' => $isToday ? 'today' : $interval->name(),
       ],
     ];
   }
@@ -101,7 +101,6 @@ class StatsView {
     ];
 
     $stats = KirbyStats::data($from, $to, $interval, $id);
-    $page = $id ? ['id' => $id, 'title' => Helpers::pathTitle($id)] : null;
 
     return [
       'component' => 'kirby-stats-main-view',
@@ -109,8 +108,9 @@ class StatsView {
         'stats' => $stats,
         'labels' => ['date' => $label],
         'urls' => $urls,
-        'page' => $page ?? null,
+        'page' => static::pageProps($id),
         'multiLang' => kirby()->multilang(),
+        'current' => $range,
       ],
     ];
   }
@@ -126,6 +126,23 @@ class StatsView {
     return $interval->startOf($date) == $date
       ? $date
       : $interval->startOfNext($date);
+  }
+
+  /**
+   * The page filter with a link to the page in the Panel, if it exists.
+   */
+  protected static function pageProps(?string $id = null): ?array {
+    if (!$id) {
+      return null;
+    }
+
+    $page = page($id === '/home' ? option('home', 'home') : $id);
+
+    return [
+      'id' => $id,
+      'title' => Helpers::pathTitle($id),
+      'link' => $page?->panel()->url(true),
+    ];
   }
 
   /**

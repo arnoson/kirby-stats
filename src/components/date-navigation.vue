@@ -1,46 +1,55 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { Urls } from '../types'
 
-defineProps<{ urls: Urls; labels: Record<string, string> }>()
+const props = defineProps<{
+  urls: Urls
+  labels: Record<string, string>
+  current?: string
+}>()
 
 const panel = window.panel
-const intervalSelect = ref(null)
-const toggleIntervalSelect = () => {
-  // @ts-ignore (missing types for component)
-  intervalSelect.value?.toggle()
-}
+
+const options = computed(() => {
+  const option = ([name, url]: [string, string]) => ({
+    text: panel.t(`arnoson.kirby-stats.${name}`),
+    link: url,
+    current: name === props.current,
+  })
+  const ranges = Object.entries(props.urls.range ?? {}).map(option)
+  const intervals = Object.entries(props.urls.interval ?? {}).map(option)
+  return ranges.length && intervals.length
+    ? [...ranges, '-', ...intervals]
+    : [...ranges, ...intervals]
+})
+
+// Rolling ranges like "last 7 days" have no previous or next period.
+const hasPrevNext = computed(() => Boolean(props.urls.last || props.urls.next))
 </script>
 
 <template>
-  <k-button-group>
-    <k-button @click="toggleIntervalSelect" icon="calendar">
-      {{ labels.date }}
-    </k-button>
-
-    <k-dropdown-content ref="intervalSelect">
-      <k-button
-        v-for="(url, name) in urls.range"
-        :key="name"
-        class="k-dropdown-item"
-        size="sm"
-        :link="url"
-        >{{ panel.t(`arnoson.kirby-stats.${name}`) }}</k-button
-      >
-      <hr />
-      <k-button
-        v-for="(url, name) in urls.interval"
-        :key="name"
-        class="k-dropdown-item"
-        size="sm"
-        :link="url"
-        >{{ panel.t(`arnoson.kirby-stats.${name}`) }}</k-button
-      >
-    </k-dropdown-content>
-
-    <k-prev-next
-      :prev="urls.last && { link: urls.last }"
-      :next="urls.next && { link: urls.next }"
+  <k-view-button
+    icon="calendar"
+    :options="options"
+    :text="labels.date"
+    responsive="text"
+  />
+  <k-button-group v-if="hasPrevNext" layout="collapsed">
+    <k-button
+      icon="angle-left"
+      :disabled="!urls.last"
+      :link="urls.last"
+      :title="panel.t('prev')"
+      size="sm"
+      variant="filled"
+    />
+    <k-button
+      icon="angle-right"
+      :disabled="!urls.next"
+      :link="urls.next"
+      :title="panel.t('next')"
+      size="sm"
+      variant="filled"
     />
   </k-button-group>
 </template>

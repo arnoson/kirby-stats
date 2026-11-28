@@ -8,11 +8,6 @@ language: Language
 os: Operating system
 no-data: No data for this period
 
-# total
-total-views: <strong>{views}</strong> views in total
-total-visits: <strong>{visits}</strong> visits in total
-total-visitors: <strong>{visitors}</strong> visitors in total
-
 # interval
 hour: Hour
 day: Day

@@ -32,6 +32,7 @@ const rows = computed<Row[]>(() => {
         },
         visits: {
           label: t('arnoson.kirby-stats.visits'),
+          align: 'right',
           width: '8em',
           mobile: true,
         },

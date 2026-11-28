@@ -14,6 +14,7 @@ const props = defineProps<{
   labels: Record<string, string>
   page: Page
   multiLang: boolean
+  current?: string
 }>()
 
 const { t } = window.panel
@@ -24,7 +25,17 @@ const type = computed(() => {
   return selectedType.value
 })
 const isSite = computed(() => !props.page)
-const panel = window.panel
+
+// Visitors are only stored for the whole site, so a page has two tabs.
+const tabs = computed(() =>
+  (['visitors', 'visits', 'views'] as Type[])
+    .filter((name) => isSite.value || name !== 'visitors')
+    .map((name) => ({
+      name,
+      label: t(`arnoson.kirby-stats.${name}`),
+      click: () => (selectedType.value = name),
+    })),
+)
 
 // We could use the user locale here, but some languages don't support compact
 // number representation. E.g. in german 1300 is still 1300 instead of 1.3k.
@@ -70,114 +81,56 @@ const total = computed(() => {
     <k-header>
       {{ t('arnoson.kirby-stats.title') }}
       <template #buttons>
-        <k-tag
-          v-if="page"
-          style="align-self: center"
-          removable
-          @remove="
-            // @ts-ignore
-            $go(props.urls.withoutPage)
-          "
-        >
-          Page: <b>{{ page.title ?? page.id }}</b>
-        </k-tag>
-        <date-navigation :urls="urls" :labels="labels" />
+        <k-button-group v-if="page" layout="collapsed">
+          <k-button
+            icon="page"
+            :link="page.link"
+            :text="page.title ?? page.id"
+            class="kirby-stats-page-button"
+            size="sm"
+            variant="filled"
+          />
+          <k-button
+            icon="cancel-small"
+            :link="urls.withoutPage"
+            :title="t('remove')"
+            size="sm"
+            variant="filled"
+          />
+        </k-button-group>
+        <date-navigation :urls="urls" :labels="labels" :current="current" />
       </template>
     </k-header>
 
-    <div class="kirby-stats-tabs">
-      <div class="k-tabs" style="margin-bottom: var(--spacing-6)">
-        <div class="k-tabs-tab" v-if="!page">
-          <k-button
-            variant="dimmed"
-            class="k-tabs-button"
-            :current="type === 'visitors'"
-            @click="selectedType = 'visitors'"
-          >
-            {{ panel.t('arnoson.kirby-stats.visitors') }}
-          </k-button>
-        </div>
-        <div class="k-tabs-tab">
-          <k-button
-            variant="dimmed"
-            class="k-tabs-button"
-            :current="type === 'visits'"
-            @click="selectedType = 'visits'"
-          >
-            {{ panel.t('arnoson.kirby-stats.visits') }}
-          </k-button>
-        </div>
-        <div class="k-tabs-tab">
-          <k-button
-            variant="dimmed"
-            class="k-tabs-button"
-            :current="type === 'views'"
-            @click="selectedType = 'views'"
-          >
-            {{ panel.t('arnoson.kirby-stats.views') }}
-          </k-button>
-        </div>
-      </div>
-      <div class="kirby-stats-total">
-        <k-box
-          v-if="isSite"
-          theme="info"
-          :data-show="type === 'visitors'"
-          :text="
-            panel.th('arnoson.kirby-stats.total-visitors', {
-              visitors: total.visitors,
-            })
-          "
-        />
-        <k-box
-          theme="info"
-          :data-show="type === 'visits'"
-          :text="
-            panel.th('arnoson.kirby-stats.total-visits', {
-              visits: total.visits,
-            })
-          "
-        />
-        <k-box
-          theme="info"
-          :data-show="type === 'views'"
-          :text="
-            panel.th('arnoson.kirby-stats.total-views', {
-              views: total.views,
-            })
-          "
-        />
-      </div>
-    </div>
+    <k-tabs :tab="type" :tabs="tabs" />
 
-    <chart-section :stats="stats" :page="page" :type="type" />
+    <chart-section
+      :stats="stats"
+      :page="page"
+      :type="type"
+      :label="t(`arnoson.kirby-stats.${type}`)"
+      :value="total[type]"
+      :info="labels.date"
+    />
 
-    <section class="kirby-stats-section">
-      <k-grid style="gap: 1.5rem">
-        <k-column width="1/2">
-          <section class="kirby-stats-section" style="padding-bottom: 1.5rem">
-            <header
-              class="kirby-stats-section-header"
-              style="min-height: var(--height-xs)"
-            >
-              <k-headline>{{ t('arnoson.kirby-stats.devices') }}</k-headline>
-            </header>
-            <browser-section :stats="stats" />
-            <os-section :stats="stats" />
-            <language-section v-if="multiLang" :stats="stats" />
-          </section>
-        </k-column>
-        <k-column width="1/2">
-          <pages-section
-            :stats="stats"
-            :urls="urls"
-            :type="type"
-            :page="page"
-            :labels="labels"
-          />
-        </k-column>
-      </k-grid>
-    </section>
+    <k-grid class="kirby-stats-columns">
+      <k-column width="1/2">
+        <k-section :label="t('arnoson.kirby-stats.devices')">
+          <browser-section :stats="stats" />
+          <os-section :stats="stats" />
+          <language-section v-if="multiLang" :stats="stats" />
+        </k-section>
+      </k-column>
+      <k-column width="1/2">
+        <pages-section
+          :stats="stats"
+          :urls="urls"
+          :type="type"
+          :page="page"
+          :labels="labels"
+        />
+      </k-column>
+    </k-grid>
   </k-panel-inside>
 </template>
 
@@ -190,64 +143,22 @@ const total = computed(() => {
     var(--color-blue-600),
     var(--color-blue-650)
   );
+}
 
-  .k-header-buttons {
-    max-width: 100%;
-  }
+.kirby-stats-main-view .kirby-stats-columns {
+  gap: var(--spacing-6);
+}
 
-  .k-tag {
-    flex: 1;
-    overflow: hidden;
-  }
+/* Sections with and without filter buttons keep their tables aligned. */
+.kirby-stats-main-view .k-section-header {
+  min-height: var(--height-xs);
+}
 
-  .k-button[data-disabled] {
-    opacity: 0.5;
-    pointer-events: none;
-    cursor: default;
-  }
-
-  .k-table {
-    tr td:nth-child(2) {
-      text-align: right;
-    }
-
-    tr th:nth-child(2) {
-      text-align: center;
-    }
-  }
+.kirby-stats-main-view .kirby-stats-page-button {
+  max-width: 20rem;
 }
 
 .kirby-stats-section {
   margin-bottom: var(--spacing-6);
-}
-
-.kirby-stats-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-3);
-}
-
-.kirby-stats-tabs {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-/* To prevent the boxes from jumping when changing the type, we stack them
-all on top of each other and only hide them. This way each box takes up the
-width of the largest box. */
-.kirby-stats-total {
-  display: grid;
-
-  > * {
-    grid-area: 1/1;
-    justify-content: center;
-  }
-
-  > *:not([data-show='true']) {
-    visibility: hidden;
-  }
 }
 </style>
