@@ -39,7 +39,7 @@ class StatsView {
       $urls['last'] = "stats/$intervalParam/{$lastParam}$pageParam";
     }
     if ($hasNext) {
-      $urls['next'] = "stats/$intervalParam/$nextParam/$pageParam";
+      $urls['next'] = "stats/$intervalParam/{$nextParam}$pageParam";
     }
 
     // Labels
