@@ -23,6 +23,8 @@ Copy the [stats.js](https://github.com/arnoson/kirby-stats/tree/main/stats.js) f
 <?= js('assets/stats.js', ['defer']) ?>
 ```
 
+The script waits for the first click, scroll, key press, mouse move or touch, so most bots aren't counted. Reloads aren't counted either. Client-side navigation through `history.pushState()` and the browser's back and forward buttons counts as a new page view when the path changes. A new query or hash on the same page doesn't.
+
 Also see the [example folder](https://github.com/arnoson/kirby-stats/tree/main/example) for a full example.
 
 ## Options
