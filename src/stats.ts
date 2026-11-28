@@ -13,7 +13,7 @@ const addEventListeners = () =>
 
 const removeEventListeners = () =>
   events.forEach((e) =>
-    document.removeEventListener(e, sendStats, eventOptions),
+    document.removeEventListener(e, handleEvent, eventOptions),
   )
 
 const sendStats = () => {
