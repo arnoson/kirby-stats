@@ -445,6 +445,35 @@ class KirbyStats {
     return (new DateTimeImmutable())->setTimestamp($timeStamp);
   }
 
+  /**
+   * Inserts the tracking script before `</head>` while the `inject` option is
+   * on. HTML minifiers may drop the optional `</head>`, so the script then goes
+   * before `<body`, which still ends up in the head. Pages that already load
+   * it through the snippet stay unchanged.
+   */
+  public static function inject(string $contentType, string $html): string {
+    if ($contentType !== 'html' || !static::option('inject', false)) {
+      return $html;
+    }
+
+    $script = snippet('kirby-stats', [], true);
+    $asset = kirby()->plugin('arnoson/kirby-stats')->asset('stats.js');
+    $assetPath = explode('?', $asset->url())[0];
+    $position = stripos($html, '</head>');
+    if (
+      $position === false &&
+      preg_match('/<body[\s>]/i', $html, $match, PREG_OFFSET_CAPTURE)
+    ) {
+      $position = $match[0][1];
+    }
+
+    if (!$script || $position === false || Str::contains($html, $assetPath)) {
+      return $html;
+    }
+
+    return substr_replace($html, $script, $position, 0);
+  }
+
   public static function clear() {
     static::db()->dropTable('meta');
     static::db()->dropTable('traffic');

@@ -31,6 +31,8 @@ The snippet loads the plugin's `stats.js` and outputs nothing while the `enabled
 
 The script waits for the first click, scroll, key press, mouse move or touch, so most bots aren't counted. Reloads aren't counted either. Client-side navigation through `history.pushState()` and the browser's back and forward buttons counts as a new page view when the path changes. A new query or hash on the same page doesn't.
 
+To load the script without editing templates, turn on the `inject` option. The plugin then adds the snippet's output to every HTML page Kirby renders, before `</head>`, or before `<body>` when an HTML minifier drops `</head>`. Pages that already call the snippet keep one script. Use the snippet when you need a nonce or a specific position.
+
 If you bundle your own scripts, you can copy [stats.js](https://github.com/arnoson/kirby-stats/tree/main/stats.js) or [the source](https://github.com/arnoson/kirby-stats/tree/main/src/stats.ts) instead. Without the snippet, the script sends to `/kirby-stats` on the current host.
 
 Also see the [example folder](https://github.com/arnoson/kirby-stats/tree/main/example) for a full example.
@@ -58,6 +60,9 @@ Also see the [example folder](https://github.com/arnoson/kirby-stats/tree/main/e
     // When to treat a request as a new visit. In this case, if the same user
     // visits again after more than six hours, we store it as a new visit.
     'sessionDuration' => 60 * 60 * 6, // in seconds, default is 6 hours
+
+    // Add the tracking script to every HTML page without the snippet.
+    'inject' => false, // default
   ],
 ];
 ```
