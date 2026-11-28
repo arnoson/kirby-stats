@@ -79,7 +79,7 @@ fetch(`/kirby-stats/site`, { keepalive: true }) // increase total page counters 
 
 ## Panel
 
-The **Statistics** area starts with an overview of visitors, visits, views and views per visit for the selected period, each compared with the period before. While a period is still running, the comparison covers its finished hours or days and the same stretch of the previous period. The tabs choose the metric for the chart and the pages table. Pages, browsers, operating systems and languages are listed below.
+The **Statistics** area starts with an overview of visitors, visits, views and views per visit for the selected period, each compared with the period before. While a period is still running, the comparison covers its finished hours or days and the same stretch of the previous period. The tabs choose the metric for the chart and the pages table. Pages, device types, browsers, operating systems and languages are listed below.
 
 ## Privacy
 
@@ -99,7 +99,7 @@ I'm not a legal expert and cannot provide any legal advice regarding GDPR. Howev
 | site://      | <this day> | day      | Browser  | Firefox | 1     |
 | page://about | <this day> | day      | OS       | Windows | 1     |
 
-Metadata such as browser and OS is grouped per time interval as well. It's only collected for visits, not for every view. With the `hour` interval, metadata is stored per day.
+Metadata such as browser, OS and device type (desktop, mobile, tablet or other) is grouped per time interval as well. It's only collected for visits, not for every view. With the `hour` interval, metadata is stored per day.
 
 ### Unique Visitor Tracking
 

@@ -148,8 +148,28 @@ class KirbyStats {
         if ($language) {
           static::increaseMeta($id, 'language', $language->code(), $date);
         }
+
+        if ($deviceType = static::deviceType($device)) {
+          static::increaseMeta($id, 'device', $deviceType, $date);
+        }
       }
     }
+  }
+
+  /**
+   * Groups the detected device into desktop, mobile, tablet or other.
+   */
+  protected static function deviceType(DeviceDetector $device): ?string {
+    return match (true) {
+      $device->isTablet() => 'tablet',
+      $device->isSmartphone(),
+      $device->isPhablet(),
+      $device->isFeaturePhone()
+        => 'mobile',
+      $device->isDesktop() => 'desktop',
+      $device->getDeviceName() !== '' => 'other',
+      default => null,
+    };
   }
 
   public static function handleVisitTracking(): bool {
@@ -273,7 +293,12 @@ class KirbyStats {
 
     /** @var Collection */
     $rows = static::db()->query($query, $bindings) ?: [];
-    $meta = ['browser' => [], 'os' => [], 'language' => []];
+    $meta = [
+      'browser' => [],
+      'os' => [],
+      'language' => [],
+      'device' => [],
+    ];
     foreach ($rows as $row) {
       $category = $row->category();
       $key = $row->key();

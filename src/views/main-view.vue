@@ -114,6 +114,9 @@ const reports = computed(() => {
     }
   })
 })
+
+const deviceName = (key: string) =>
+  t(`arnoson.kirby-stats.device.${key}`, null, key)
 </script>
 
 <template>
@@ -155,6 +158,11 @@ const reports = computed(() => {
     <k-grid class="kirby-stats-columns">
       <k-column width="1/2">
         <k-section :label="t('arnoson.kirby-stats.devices')">
+          <meta-table
+            :data="stats.meta.device"
+            :label="t('arnoson.kirby-stats.device')"
+            :name="deviceName"
+          />
           <meta-table
             :data="stats.meta.browser"
             :label="t('arnoson.kirby-stats.browser')"

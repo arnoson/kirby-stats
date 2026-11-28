@@ -6,6 +6,11 @@ visitors: Visitors
 views-per-visit: Views per visit
 change: '{change} vs. previous period'
 devices: Devices
+device: Device type
+device.desktop: Desktop
+device.mobile: Mobile
+device.tablet: Tablet
+device.other: Other
 browser: Browser
 language: Language
 os: Operating system

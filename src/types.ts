@@ -53,6 +53,7 @@ export type Stats = {
     browser: Record<string, number>
     os: Record<string, number>
     language: Record<string, number>
+    device: Record<string, number>
   }
 }
 

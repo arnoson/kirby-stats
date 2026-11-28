@@ -6,6 +6,11 @@ visitors: Besucher:innen
 views-per-visit: Aufrufe pro Besuch
 change: '{change} gegenüber dem Vorzeitraum'
 devices: Geräte
+device: Gerätetyp
+device.desktop: Desktop
+device.mobile: Mobil
+device.tablet: Tablet
+device.other: Andere
 browser: Browser
 language: Sprache
 os: Betriebssystem
