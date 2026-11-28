@@ -2,6 +2,7 @@
 
 use arnoson\KirbyStats\Interval;
 use arnoson\KirbyStats\KirbyStats;
+use arnoson\KirbyStats\StatsView;
 
 beforeEach(function () {
   KirbyStats::mockOptions([]);
@@ -62,4 +63,18 @@ it('stores meta data per day for daily traffic', function () {
   $data = KirbyStats::data($today, $today->modify('tomorrow'), Interval::DAY);
 
   expect($data['meta']['browser'])->toBe(['Firefox' => 1]);
+});
+
+it('ends the last 12 months with the current month', function () {
+  periodVisit('a', new DateTimeImmutable());
+  KirbyStats::resetMockTime();
+
+  $view = StatsView::createLatestView('12-months');
+  $traffic = $view['props']['stats']['traffic'];
+
+  expect($traffic)->toHaveCount(12);
+  expect(array_key_last($traffic))->toBe(
+    Interval::MONTH->startOf(new DateTimeImmutable())->getTimestamp(),
+  );
+  expect($view['props']['stats']['totalTraffic']['a']['visits'])->toBe(1);
 });

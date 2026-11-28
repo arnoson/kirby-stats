@@ -82,7 +82,10 @@ class StatsView {
       '12-months' => ['-12 months', '12-months', Interval::MONTH],
     };
     $label = t("arnoson.kirby-stats.$name");
-    $from = $to->modify($modifier);
+    // Whole entries of the interval: the running one counts, the oldest
+    // partial one doesn't. The last 12 months end with the current month.
+    $to = static::ceil($interval, $to);
+    $from = static::ceil($interval, $to->modify($modifier));
 
     // For a single day view, users can navigate using prev/next buttons.
     // However, for ranges like "last 7 days" or "last 30 days", navigation
@@ -110,6 +113,19 @@ class StatsView {
         'multiLang' => kirby()->multilang(),
       ],
     ];
+  }
+
+  /**
+   * Returns the date if it starts an entry of the interval, or the start of the
+   * next entry.
+   */
+  protected static function ceil(
+    Interval $interval,
+    DateTimeImmutable $date,
+  ): DateTimeImmutable {
+    return $interval->startOf($date) == $date
+      ? $date
+      : $interval->startOfNext($date);
   }
 
   /**
