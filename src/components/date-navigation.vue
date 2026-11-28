@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Urls } from '../types'
-import { usePanel } from 'kirbyuse'
 
 defineProps<{ urls: Urls; labels: Record<string, string> }>()
 
-const panel = usePanel()
+const panel = window.panel
 const intervalSelect = ref(null)
 const toggleIntervalSelect = () => {
   // @ts-ignore (missing types for component)

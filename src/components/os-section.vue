@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { os, Stats } from '../types'
-import { usePanel } from 'kirbyuse'
 
 const props = defineProps<{ stats: Stats }>()
-const { t } = usePanel()
+const { t } = window.panel
 
 type Row = { name: string; visits: number; percent: number }
 const rows = computed<Row[]>(() => {
@@ -21,7 +20,7 @@ const rows = computed<Row[]>(() => {
 </script>
 
 <template>
-  <section class="k-section">
+  <section class="kirby-stats-section">
     <k-table
       class="kirby-stats-os"
       :index="false"
@@ -44,7 +43,7 @@ const rows = computed<Row[]>(() => {
 </template>
 
 <style scoped>
-.k-section {
+.kirby-stats-section {
   /* Overwrite Kirby's default section margin so the tables align nicely in
   two column layout. */
   margin-top: var(--table-row-height);

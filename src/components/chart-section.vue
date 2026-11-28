@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Label, LineChart } from 'chartist'
 import 'chartist/dist/index.css'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Page, Stats, Type } from '../types'
 
 const props = defineProps<{ stats: Stats; type: Type; page?: Page }>()
@@ -79,10 +79,11 @@ onMounted(() => {
 })
 
 watch(data, (value) => chart?.update(value))
+onBeforeUnmount(() => chart?.detach())
 </script>
 
 <template>
-  <section class="k-section">
+  <section class="kirby-stats-section">
     <div class="kirby-stats-chart k-stat">
       <div class="kirby-stats-chartist-container" ref="chartistContainer"></div>
     </div>

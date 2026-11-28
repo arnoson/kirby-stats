@@ -10,3 +10,4 @@
 /assets export-ignore
 /src export-ignore
 /tests export-ignore
+index.dev.js export-ignore

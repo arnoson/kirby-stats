@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Stats } from '../types'
-import { usePanel } from 'kirbyuse'
 
 const props = defineProps<{ stats: Stats }>()
-const { t } = usePanel()
+const { t } = window.panel
 
 type Row = { name: string; visits: number; percent: number }
 const rows = computed<Row[]>(() => {
@@ -21,7 +20,7 @@ const rows = computed<Row[]>(() => {
 </script>
 
 <template>
-  <section class="k-section">
+  <section class="kirby-stats-section">
     <k-table
       class="k-stats-browsers"
       :index="false"

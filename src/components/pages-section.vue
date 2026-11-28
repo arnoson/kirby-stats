@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePanel } from 'kirbyuse'
 import { computed, ref, watch } from 'vue'
 import { Page, Stats, Type } from '../types'
 
@@ -11,7 +10,7 @@ const props = defineProps<{
   page?: Page
 }>()
 
-const { t } = usePanel()
+const { t } = window.panel
 const isSearching = ref(false)
 const searchQuery = ref('')
 
@@ -79,8 +78,8 @@ watch(
 </script>
 
 <template>
-  <section class="k-section">
-    <header class="k-section-header">
+  <section class="kirby-stats-section">
+    <header class="kirby-stats-section-header">
       <k-headline>{{ t('pages') }}</k-headline>
       <k-button
         :disabled="rows.length <= 1"
@@ -99,7 +98,8 @@ watch(
       icon="search"
       placeholder="Filter …"
       autofocus
-      v-model="searchQuery"
+      :value="searchQuery"
+      @input="searchQuery = $event"
       @keydown.esc="isSearching = false"
     />
     <k-table

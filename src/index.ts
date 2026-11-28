@@ -5,6 +5,7 @@ declare global {
   interface Window {
     panel: {
       plugin(name: string, options: any): void
+      [key: string]: any
     }
   }
 }

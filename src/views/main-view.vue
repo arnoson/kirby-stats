@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePanel } from 'kirbyuse'
 import { computed, ref } from 'vue'
 import browserSection from '../components/browser-section.vue'
 import chartSection from '../components/chart-section.vue'
@@ -17,7 +16,7 @@ const props = defineProps<{
   multiLang: boolean
 }>()
 
-const { t } = usePanel()
+const { t } = window.panel
 const selectedType = ref<Type>('visitors')
 const type = computed(() => {
   // Visitors can only be stored on the whole site, not per page.
@@ -25,7 +24,7 @@ const type = computed(() => {
   return selectedType.value
 })
 const isSite = computed(() => !props.page)
-const panel = usePanel()
+const panel = window.panel
 
 // We could use the user locale here, but some languages don't support compact
 // number representation. E.g. in german 1300 is still 1300 instead of 1.3k.
@@ -123,30 +122,27 @@ const total = computed(() => {
         <k-box
           v-if="isSite"
           theme="info"
-          :html="true"
           :data-show="type === 'visitors'"
           :text="
-            panel.t('arnoson.kirby-stats.total-visitors', {
+            panel.th('arnoson.kirby-stats.total-visitors', {
               visitors: total.visitors,
             })
           "
         />
         <k-box
           theme="info"
-          :html="true"
           :data-show="type === 'visits'"
           :text="
-            panel.t('arnoson.kirby-stats.total-visits', {
+            panel.th('arnoson.kirby-stats.total-visits', {
               visits: total.visits,
             })
           "
         />
         <k-box
           theme="info"
-          :html="true"
           :data-show="type === 'views'"
           :text="
-            panel.t('arnoson.kirby-stats.total-views', {
+            panel.th('arnoson.kirby-stats.total-views', {
               views: total.views,
             })
           "
@@ -156,12 +152,12 @@ const total = computed(() => {
 
     <chart-section :stats="stats" :page="page" :type="type" />
 
-    <section class="k-section">
+    <section class="kirby-stats-section">
       <k-grid style="gap: 1.5rem">
         <k-column width="1/2">
-          <section class="k-section" style="padding-bottom: 1.5rem">
+          <section class="kirby-stats-section" style="padding-bottom: 1.5rem">
             <header
-              class="k-section-header"
+              class="kirby-stats-section-header"
               style="min-height: var(--height-xs)"
             >
               <k-headline>{{ t('arnoson.kirby-stats.devices') }}</k-headline>
@@ -186,7 +182,15 @@ const total = computed(() => {
 </template>
 
 <style>
+/* Kirby 6 does not pass the scope attribute to the view root, so these
+   styles stay global and are namespaced instead. */
 .kirby-stats-main-view {
+  /* Kirby 6 dropped the --color-blue shortcut, which was blue-600. */
+  --kirby-stats-color-chart: light-dark(
+    var(--color-blue-600),
+    var(--color-blue-650)
+  );
+
   .k-header-buttons {
     max-width: 100%;
   }
@@ -195,16 +199,6 @@ const total = computed(() => {
     flex: 1;
     overflow: hidden;
   }
-}
-</style>
-
-<style scoped>
-.kirby-stats-main-view {
-  /* Color tints in increments of 50 are only available since Kirby 5 */
-  --kirby-stats-color-chart: light-dark(
-    var(--color-blue),
-    var(--color-blue-650, var(--color-blue-700))
-  );
 
   .k-button[data-disabled] {
     opacity: 0.5;
@@ -221,6 +215,17 @@ const total = computed(() => {
       text-align: center;
     }
   }
+}
+
+.kirby-stats-section {
+  margin-bottom: var(--spacing-6);
+}
+
+.kirby-stats-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-3);
 }
 
 .kirby-stats-tabs {
@@ -241,7 +246,7 @@ width of the largest box. */
     justify-content: center;
   }
 
-  > *:not([data-show]) {
+  > *:not([data-show='true']) {
     visibility: hidden;
   }
 }
