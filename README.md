@@ -47,7 +47,7 @@ Also see the [example folder](https://github.com/arnoson/kirby-stats/tree/main/e
 
     // When to treat a request as a new visit. In this case, if the same user
     // visits again after more than six hours, we store it as a new visit.
-    'sessionDuration' = 60 * 60 * 6 // in seconds, default is 6 hours
+    'sessionDuration' => 60 * 60 * 6, // in seconds, default is 6 hours
   ],
 ];
 ```
