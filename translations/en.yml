@@ -1,7 +1,10 @@
 title: Statistics
+overview: Overview
 views: Views
 visits: Visits
 visitors: Visitors
+views-per-visit: Views per visit
+change: '{change} vs. previous period'
 devices: Devices
 browser: Browser
 language: Language

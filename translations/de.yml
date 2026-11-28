@@ -1,7 +1,10 @@
 title: Statistik
+overview: Übersicht
 views: Aufrufe
 visits: Besuche
 visitors: Besucher:innen
+views-per-visit: Aufrufe pro Besuch
+change: '{change} gegenüber dem Vorzeitraum'
 devices: Geräte
 browser: Browser
 language: Sprache

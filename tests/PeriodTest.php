@@ -76,5 +76,6 @@ it('ends the last 12 months with the current month', function () {
   expect(array_key_last($traffic))->toBe(
     Interval::MONTH->startOf(new DateTimeImmutable())->getTimestamp(),
   );
+  expect($view['props']['totals']['current']['visits'])->toBe(1);
   expect($view['props']['stats']['totalTraffic']['a']['visits'])->toBe(1);
 });

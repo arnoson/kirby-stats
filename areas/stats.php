@@ -68,6 +68,7 @@ class StatsView {
       ),
       'props' => [
         'stats' => $stats,
+        'totals' => KirbyStats::comparison($from, $to, $last, $id),
         'labels' => $labels,
         'urls' => $urls,
         'page' => static::pageProps($id),
@@ -112,6 +113,12 @@ class StatsView {
       'breadcrumb' => static::breadcrumb($id, "stats/{$range}$pageParam"),
       'props' => [
         'stats' => $stats,
+        'totals' => KirbyStats::comparison(
+          $from,
+          $to,
+          $from->modify($modifier),
+          $id,
+        ),
         'labels' => ['date' => $label],
         'urls' => $urls,
         'page' => static::pageProps($id),

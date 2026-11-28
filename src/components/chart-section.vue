@@ -2,15 +2,11 @@
 import { Label, LineChart } from 'chartist'
 import 'chartist/dist/index.css'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Page, Stats, Type } from '../types'
+import { Stats, Type } from '../types'
 
 const props = defineProps<{
   stats: Stats
   type: Type
-  page?: Page
-  label: string
-  value: string
-  info?: string
 }>()
 
 let chart: LineChart | undefined
@@ -91,11 +87,6 @@ onBeforeUnmount(() => chart?.detach())
 <template>
   <section class="kirby-stats-section">
     <div class="kirby-stats-chart k-stat">
-      <dl class="kirby-stats-chart-total">
-        <dt class="k-stat-label">{{ label }}</dt>
-        <dd class="k-stat-value">{{ value }}</dd>
-        <dd v-if="info" class="k-stat-info">{{ info }}</dd>
-      </dl>
       <div class="kirby-stats-chartist-container" ref="chartistContainer"></div>
     </div>
   </section>
@@ -155,12 +146,6 @@ onBeforeUnmount(() => chart?.detach())
   .ct-label.ct-horizontal {
     margin-top: 0.2rem;
   }
-}
-
-.kirby-stats-chart-total {
-  display: flex;
-  flex-direction: column;
-  padding-inline-start: var(--spacing-3);
 }
 
 .kirby-stats-chartist-container {

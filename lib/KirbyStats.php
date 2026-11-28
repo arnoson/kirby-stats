@@ -438,6 +438,78 @@ class KirbyStats {
     return $filledTraffic;
   }
 
+  /**
+   * Sums views, visits and visitors in the period from `$from` up to, but not
+   * including, `$to`. Without an id, the totals cover the whole site.
+   *
+   * @return array{views: int, visits: int, visitors: int}
+   */
+  public static function totals(
+    DateTimeImmutable $from,
+    DateTimeImmutable $to,
+    ?string $id = null,
+  ): array {
+    $isSite = $id === null || $id === 'site://';
+    $where = $isSite ? '' : 'AND id = ?';
+    $bindings = [$from->getTimestamp(), $to->getTimestamp()];
+    if (!$isSite) {
+      $bindings[] = $id;
+    }
+
+    $query = "SELECT SUM(views) AS views, SUM(visits) AS visits,
+      SUM(visitors) AS visitors FROM traffic
+      WHERE time >= ? AND time < ? $where";
+
+    $rows = static::db()->query($query, $bindings);
+    $row = $rows ? $rows->first() : null;
+
+    return [
+      'views' => intval($row?->views()),
+      'visits' => intval($row?->visits()),
+      'visitors' => intval($row?->visitors()),
+    ];
+  }
+
+  /**
+   * Totals of the current period, plus the totals to compare: the finished
+   * entries of the current period and the same stretch of the period before.
+   * A running hour or day isn't compared, because it would set part of an
+   * entry against a whole one. `compared` and `previous` are `null` when
+   * tracking started during the previous period or nothing has finished yet.
+   *
+   * @return array{current: array, compared: array|null, previous: array|null}
+   */
+  public static function comparison(
+    DateTimeImmutable $from,
+    DateTimeImmutable $to,
+    DateTimeImmutable $previousFrom,
+    ?string $id = null,
+  ): array {
+    $now = (new DateTimeImmutable())->setTimestamp(static::now());
+    $current = static::totals($from, $to, $id);
+    $isRunning = $now < $to;
+    $end = $isRunning ? max($from, static::interval()->startOf($now)) : $to;
+
+    if ($end <= $from || $previousFrom < static::getFirstTime()) {
+      return ['current' => $current, 'compared' => null, 'previous' => null];
+    }
+
+    $previousTo = $from;
+    if ($isRunning) {
+      $elapsed = $end->getTimestamp() - $from->getTimestamp();
+      $previousTo = min(
+        $previousFrom->setTimestamp($previousFrom->getTimestamp() + $elapsed),
+        $from,
+      );
+    }
+
+    return [
+      'current' => $current,
+      'compared' => $isRunning ? static::totals($from, $end, $id) : $current,
+      'previous' => static::totals($previousFrom, $previousTo, $id),
+    ];
+  }
+
   public static function getFirstTime(): DateTimeImmutable {
     $row = static::db()
       ->table('traffic')

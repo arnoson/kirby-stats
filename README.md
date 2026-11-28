@@ -77,6 +77,10 @@ fetch(`/kirby-stats/page/${path}`, { keepalive: true }) // increase page counter
 fetch(`/kirby-stats/site`, { keepalive: true }) // increase total page counters and unique visitors
 ```
 
+## Panel
+
+The **Statistics** area starts with an overview of visitors, visits, views and views per visit for the selected period, each compared with the period before. While a period is still running, the comparison covers its finished hours or days and the same stretch of the previous period. The tabs choose the metric for the chart and the pages table. Pages, browsers, operating systems and languages are listed below.
+
 ## Privacy
 
 I'm not a legal expert and cannot provide any legal advice regarding GDPR. However, I can explain what data the plugin collects: For each page view, various counters are incremented within a specified time interval. For instance, after the first user visits your about page, the data might look like this:

@@ -5,11 +5,12 @@ import chartSection from '../components/chart-section.vue'
 import dateNavigation from '../components/date-navigation.vue'
 import osSection from '../components/os-section.vue'
 import pagesSection from '../components/pages-section.vue'
-import { Page, Stats, Type, Urls } from '../types'
+import { Counts, Page, Stats, Totals, Type, Urls } from '../types'
 import LanguageSection from '../components/language-section.vue'
 
 const props = defineProps<{
   stats: Stats
+  totals: Totals
   urls: Urls
   labels: Record<string, string>
   page: Page
@@ -37,6 +38,18 @@ const tabs = computed(() =>
     })),
 )
 
+// Kirby translation codes like `pt_BR` or `sr@latin` become locale tags.
+const locale = (() => {
+  const code = String(window.panel.translation?.code ?? 'en')
+    .replace('@latin', '-Latn')
+    .replace('_', '-')
+  try {
+    return Intl.getCanonicalLocales(code)[0] ?? 'en'
+  } catch {
+    return 'en'
+  }
+})()
+
 // We could use the user locale here, but some languages don't support compact
 // number representation. E.g. in german 1300 is still 1300 instead of 1.3k.
 // Other analytic tools use the english compact notation even in the german
@@ -47,32 +60,61 @@ const compactNumber = (n: number) =>
     maximumFractionDigits: 1,
   }).format(n)
 
-const total = computed(() => {
-  const id = props.page?.id ?? 'site://'
+const ratio = new Intl.NumberFormat(locale, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
 
-  if (id === 'site://') {
-    // For site view, aggregate views and visits from all pages.
-    const allEntries = Object.values(props.stats.totalTraffic)
-    const totalViews = allEntries.reduce((sum, entry) => sum + entry.views, 0)
-    const totalVisits = allEntries.reduce((sum, entry) => sum + entry.visits, 0)
+const percent = new Intl.NumberFormat(locale, {
+  style: 'percent',
+  signDisplay: 'exceptZero',
+  maximumFractionDigits: 0,
+})
 
-    // Visitors are tracked at site level.
-    const siteEntry = props.stats.totalTraffic['site://']
-    const totalVisitors = siteEntry?.visitors ?? 0
+type Metric = Type | 'views-per-visit'
+
+const count = (counts: Counts | null, metric: Metric): number | null => {
+  if (!counts) return null
+  if (metric !== 'views-per-visit') return counts[metric]
+  return counts.visits ? counts.views / counts.visits : null
+}
+
+// The change of the finished part of the period against the same part of the
+// previous period, or `null` without a previous value.
+const change = (metric: Metric): number | null => {
+  const current = count(props.totals.compared, metric)
+  const previous = count(props.totals.previous, metric)
+  if (current === null || !previous) return null
+  return (current - previous) / previous
+}
+
+// The overview shows every metric of the period. Visitors are only stored for
+// the whole site.
+const reports = computed(() => {
+  const metrics: Metric[] = isSite.value
+    ? ['visitors', 'visits', 'views', 'views-per-visit']
+    : ['visits', 'views', 'views-per-visit']
+
+  return metrics.map((metric) => {
+    const value = count(props.totals.current, metric)
+    const diff = change(metric)
+    const rounded = diff === null ? 0 : Math.round(diff * 100)
+
     return {
-      views: compactNumber(totalViews),
-      visits: compactNumber(totalVisits),
-      visitors: compactNumber(totalVisitors),
+      label: t(`arnoson.kirby-stats.${metric}`),
+      value:
+        metric === 'views-per-visit'
+          ? value === null
+            ? '–'
+            : ratio.format(value)
+          : compactNumber(value ?? 0),
+      info:
+        diff === null
+          ? undefined
+          : t('arnoson.kirby-stats.change', { change: percent.format(diff) }),
+      theme: rounded === 0 ? undefined : rounded > 0 ? 'positive' : 'negative',
     }
-  } else {
-    // For page view, use the specific page's traffic data
-    const traffic = props.stats.totalTraffic[id]
-    return {
-      views: compactNumber(traffic?.views ?? 0),
-      visits: compactNumber(traffic?.visits ?? 0),
-      visitors: compactNumber(traffic?.visitors ?? 0),
-    }
-  }
+  })
 })
 </script>
 
@@ -104,14 +146,13 @@ const total = computed(() => {
 
     <k-tabs :tab="type" :tabs="tabs" />
 
-    <chart-section
-      :stats="stats"
-      :page="page"
-      :type="type"
-      :label="t(`arnoson.kirby-stats.${type}`)"
-      :value="total[type]"
-      :info="labels.date"
-    />
+    <k-section :label="t('arnoson.kirby-stats.overview')">
+      <k-stats :reports="reports" />
+    </k-section>
+
+    <k-section :label="t(`arnoson.kirby-stats.${type}`)">
+      <chart-section :stats="stats" :type="type" />
+    </k-section>
 
     <k-grid class="kirby-stats-columns">
       <k-column width="1/2">

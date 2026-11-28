@@ -56,6 +56,14 @@ export type Stats = {
   }
 }
 
+export type Counts = Record<Type, number>
+
+export type Totals = {
+  current: Counts
+  compared: Counts | null
+  previous: Counts | null
+}
+
 export type Page = {
   title: string
   id: string
