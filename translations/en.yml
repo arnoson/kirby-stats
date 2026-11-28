@@ -14,6 +14,9 @@ device.other: Other
 browser: Browser
 language: Language
 os: Operating system
+sources: Sources
+source: Source
+direct: Direct
 no-data: No data for this period
 
 # interval

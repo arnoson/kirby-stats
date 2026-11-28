@@ -22,9 +22,15 @@ afterEach(function () {
 });
 
 /**
- * Sends one page view, as a new visit unless `$isVisit` is false.
+ * Sends one page view, as a new visit unless `$isVisit` is false, and
+ * the source header unless `$source` is null.
  */
-function metaView(string $id, DateTimeImmutable $date, bool $isVisit = true) {
+function metaView(
+  string $id,
+  DateTimeImmutable $date,
+  bool $isVisit = true,
+  ?string $source = null,
+) {
   KirbyStats::mockTime($date);
   $_SERVER['HTTP_IF_MODIFIED_SINCE'] = $isVisit
     ? null
@@ -32,6 +38,12 @@ function metaView(string $id, DateTimeImmutable $date, bool $isVisit = true) {
       ->setTimezone(new DateTimeZone('UTC'))
       ->modify('-1 hour')
       ->format('D, d M Y H:i:s \G\M\T');
+
+  if ($source === null) {
+    unset($_SERVER['HTTP_KIRBY_STATS_SOURCE']);
+  } else {
+    $_SERVER['HTTP_KIRBY_STATS_SOURCE'] = $source;
+  }
 
   KirbyStats::processRequest($id, $date);
 }
@@ -65,4 +77,45 @@ it('groups visits by device type', function () {
     'tablet' => 1,
   ]);
   expect(metaData('device', 'b'))->toBe(['mobile' => 1]);
+});
+
+it('records the source of a visit', function () {
+  $now = new DateTimeImmutable();
+
+  metaView('a', $now, source: 'www.Example.com');
+  metaView('a', $now, source: 'example.com');
+  metaView('a', $now, source: rawurlencode('Newsletter Herbst'));
+  metaView('b', $now, source: '');
+  // Internal navigation sends no source.
+  metaView('b', $now);
+  // A source without a new visit doesn't count.
+  metaView('b', $now, isVisit: false, source: 'example.com');
+
+  expect(metaData('source'))->toBe([
+    '' => 1,
+    'example.com' => 2,
+    'newsletter herbst' => 1,
+  ]);
+  expect(metaData('source', 'b'))->toBe(['' => 1]);
+});
+
+it('keeps only the host of a referrer url and drops the own host', function () {
+  $_SERVER['HTTP_KIRBY_STATS_SOURCE'] = rawurlencode(
+    'https://www.example.org/path?query=1',
+  );
+  expect(KirbyStats::source())->toBe('example.org');
+
+  $_SERVER['HTTP_KIRBY_STATS_SOURCE'] = 'www.localhost';
+  expect(KirbyStats::source())->toBeNull();
+
+  $_SERVER['HTTP_HOST'] = 'www.example.net';
+  $_SERVER['HTTP_KIRBY_STATS_SOURCE'] = 'example.net';
+  expect(KirbyStats::source())->toBeNull();
+  $_SERVER['HTTP_HOST'] = 'localhost:8888';
+
+  $_SERVER['HTTP_KIRBY_STATS_SOURCE'] = str_repeat('a', 100);
+  expect(KirbyStats::source())->toHaveLength(64);
+
+  unset($_SERVER['HTTP_KIRBY_STATS_SOURCE']);
+  expect(KirbyStats::source())->toBeNull();
 });

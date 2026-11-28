@@ -14,6 +14,9 @@ device.other: Andere
 browser: Browser
 language: Sprache
 os: Betriebssystem
+sources: Quellen
+source: Quelle
+direct: Direkt
 no-data: Keine Daten für diesen Zeitraum
 
 # interval

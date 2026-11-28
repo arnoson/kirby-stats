@@ -22,14 +22,37 @@ const eventOptions: AddEventListenerOptions = { once: true, passive: true }
 const removeEventListeners = () =>
   events.forEach((e) => document.removeEventListener(e, track, eventOptions))
 
+// Where the visit came from: a campaign tag, the referring host or an empty
+// string for a direct visit. Coming from the site itself has no source. Only
+// the host of a referrer is sent, never its path or query.
+const entrySource = (): string | undefined => {
+  const params = new URLSearchParams(location.search)
+  const tag = params.get('utm_source') ?? params.get('ref')
+  if (tag) return tag
+  if (!document.referrer) return ''
+  try {
+    const referrer = new URL(document.referrer)
+    return referrer.host === location.host ? undefined : referrer.hostname
+  } catch {
+    return ''
+  }
+}
+
 // Each page view calls both endpoints. A history change that keeps the path,
-// like a new query or hash, isn't a new page view.
+// like a new query or hash, isn't a new page view. The source travels in a
+// header, because the browser caches each endpoint URL to recognize visits.
 const track = () => {
   removeEventListeners()
   const path = currentPath()
   if (path === trackedPath) return
   trackedPath = path
-  fetch(`${endpoint}/page/${path}`, { keepalive: true })
+  const headers: Record<string, string> =
+    source === undefined
+      ? {}
+      : { 'Kirby-Stats-Source': encodeURIComponent(source) }
+  // Later page views come from the site itself.
+  source = undefined
+  fetch(`${endpoint}/page/${path}`, { keepalive: true, headers })
   fetch(`${endpoint}/site`, { keepalive: true })
 }
 
@@ -39,8 +62,10 @@ const isReload = window.performance
   .getEntriesByType('navigation')
   .some((entry) => (entry as PerformanceNavigationTiming).type === 'reload')
 
-// After a reload, the current page counts as tracked already.
+// After a reload, the current page counts as tracked already, and its source
+// with it.
 let trackedPath: string | null = isReload ? currentPath() : null
+let source = isReload ? undefined : entrySource()
 
 if (!isReload) {
   events.forEach((e) => document.addEventListener(e, track, eventOptions))

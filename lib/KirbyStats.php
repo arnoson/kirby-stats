@@ -152,6 +152,11 @@ class KirbyStats {
         if ($deviceType = static::deviceType($device)) {
           static::increaseMeta($id, 'device', $deviceType, $date);
         }
+
+        $source = static::source();
+        if ($source !== null) {
+          static::increaseMeta($id, 'source', $source, $date);
+        }
       }
     }
   }
@@ -170,6 +175,37 @@ class KirbyStats {
       $device->getDeviceName() !== '' => 'other',
       default => null,
     };
+  }
+
+  /**
+   * Returns the source the tracking script sends for the first page view of a
+   * visit: a campaign tag like `utm_source`, the referring host or an empty
+   * string for a direct visit. Internal navigation sends no source, which
+   * returns `null`. Only the host of a referrer is kept, never its path.
+   */
+  public static function source(): ?string {
+    // Like `If-Modified-Since`, read the header from `$_SERVER` so tests can
+    // mock it.
+    $header = $_SERVER['HTTP_KIRBY_STATS_SOURCE'] ?? null;
+    if (!is_string($header)) {
+      return null;
+    }
+
+    $source = trim(rawurldecode($header));
+    $source = preg_replace('/[\x00-\x1F\x7F]/u', '', $source) ?? '';
+    $source = Str::lower($source);
+
+    if (Str::contains($source, '://')) {
+      $source = parse_url($source, PHP_URL_HOST) ?: '';
+    }
+
+    $source = preg_replace('/^www\./', '', $source);
+    $source = mb_substr($source, 0, 64);
+
+    $host = explode(':', Str::lower($_SERVER['HTTP_HOST'] ?? ''))[0];
+    $host = preg_replace('/^www\./', '', $host);
+
+    return $source !== '' && $source === $host ? null : $source;
   }
 
   public static function handleVisitTracking(): bool {
@@ -298,6 +334,7 @@ class KirbyStats {
       'os' => [],
       'language' => [],
       'device' => [],
+      'source' => [],
     ];
     foreach ($rows as $row) {
       $category = $row->category();

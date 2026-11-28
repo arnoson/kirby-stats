@@ -77,9 +77,11 @@ fetch(`/kirby-stats/page/${path}`, { keepalive: true }) // increase page counter
 fetch(`/kirby-stats/site`, { keepalive: true }) // increase total page counters and unique visitors
 ```
 
+To record where a visit came from, send the `Kirby-Stats-Source` header with the first page view: the referring host, a campaign tag like `utm_source`, or an empty value for a direct visit. Encode it with `encodeURIComponent()`. Leave the header out for navigation within the site. Don't add the source to the URL, because the browser caches each endpoint URL to recognize visits.
+
 ## Panel
 
-The **Statistics** area starts with an overview of visitors, visits, views and views per visit for the selected period, each compared with the period before. While a period is still running, the comparison covers its finished hours or days and the same stretch of the previous period. The tabs choose the metric for the chart and the pages table. Pages, device types, browsers, operating systems and languages are listed below.
+The **Statistics** area starts with an overview of visitors, visits, views and views per visit for the selected period, each compared with the period before. While a period is still running, the comparison covers its finished hours or days and the same stretch of the previous period. The tabs choose the metric for the chart and the pages table. Pages, sources, device types, browsers, operating systems and languages are listed below.
 
 ## Privacy
 
@@ -99,7 +101,9 @@ I'm not a legal expert and cannot provide any legal advice regarding GDPR. Howev
 | site://      | <this day> | day      | Browser  | Firefox | 1     |
 | page://about | <this day> | day      | OS       | Windows | 1     |
 
-Metadata such as browser, OS and device type (desktop, mobile, tablet or other) is grouped per time interval as well. It's only collected for visits, not for every view. With the `hour` interval, metadata is stored per day.
+Metadata such as browser, OS, device type (desktop, mobile, tablet or other) and source is grouped per time interval as well. It's only collected for visits, not for every view. With the `hour` interval, metadata is stored per day.
+
+The source is the host of the referring page, never its path or query, or a campaign tag from the `utm_source` or `ref` query parameter. A visit without a referrer counts as direct. Navigation within the site has no source.
 
 ### Unique Visitor Tracking
 

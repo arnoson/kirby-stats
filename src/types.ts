@@ -54,6 +54,7 @@ export type Stats = {
     os: Record<string, number>
     language: Record<string, number>
     device: Record<string, number>
+    source: Record<string, number>
   }
 }
 

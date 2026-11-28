@@ -115,6 +115,9 @@ const reports = computed(() => {
   })
 })
 
+const sourceName = (key: string) =>
+  key === '' ? t('arnoson.kirby-stats.direct') : key
+
 const deviceName = (key: string) =>
   t(`arnoson.kirby-stats.device.${key}`, null, key)
 </script>
@@ -157,6 +160,22 @@ const deviceName = (key: string) =>
 
     <k-grid class="kirby-stats-columns">
       <k-column width="1/2">
+        <pages-section
+          :stats="stats"
+          :urls="urls"
+          :type="type"
+          :page="page"
+          :labels="labels"
+        />
+      </k-column>
+      <k-column width="1/2">
+        <k-section :label="t('arnoson.kirby-stats.sources')">
+          <meta-table
+            :data="stats.meta.source"
+            :label="t('arnoson.kirby-stats.source')"
+            :name="sourceName"
+          />
+        </k-section>
         <k-section :label="t('arnoson.kirby-stats.devices')">
           <meta-table
             :data="stats.meta.device"
@@ -177,15 +196,6 @@ const deviceName = (key: string) =>
             :label="t('arnoson.kirby-stats.language')"
           />
         </k-section>
-      </k-column>
-      <k-column width="1/2">
-        <pages-section
-          :stats="stats"
-          :urls="urls"
-          :type="type"
-          :page="page"
-          :labels="labels"
-        />
       </k-column>
     </k-grid>
   </k-panel-inside>
