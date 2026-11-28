@@ -69,7 +69,7 @@ const total = computed(() => {
 <template>
   <k-panel-inside class="kirby-stats-main-view">
     <k-header>
-      Stats
+      {{ t('arnoson.kirby-stats.title') }}
       <template #buttons>
         <k-tag
           v-if="page"

@@ -190,7 +190,8 @@ class StatsView {
 }
 
 return fn() => [
-  'label' => 'Stats',
+  // Kirby 5 only translates the label in the menu, so translate it here.
+  'label' => t('arnoson.kirby-stats.title', 'Statistics'),
   'icon' => 'chart',
   'menu' => true,
   'link' => 'stats',
