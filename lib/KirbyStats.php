@@ -223,14 +223,15 @@ class KirbyStats {
     string $key,
     DateTimeImmutable $date,
   ) {
-    // When storing traffic data hourly, for example, the most detailed view
-    // that we show in the panel is daily, since the chart displays data per
-    // hour during the day. Meta data (like browser or OS) is only shown as a
-    // daily aggregate, not per hour. Therefore, it's sufficient to store meta
-    // data at the next larger interval (e.g., daily if traffic is hourly),
-    // rather than matching the traffic data's resolution.
+    // When storing traffic data hourly, the most detailed view that we show in
+    // the panel is daily, since the chart displays data per hour during the
+    // day. Meta data (like browser or OS) is only shown as a daily aggregate,
+    // so hourly traffic stores daily meta data. Coarser traffic stores meta
+    // data at its own interval, so rolling ranges like the last 7 days cover
+    // the same days for traffic and meta data.
     $trafficInterval = Interval::fromName(static::option('interval', 'day'));
-    $interval = $trafficInterval->nextLargerInterval();
+    $interval =
+      $trafficInterval === Interval::HOUR ? Interval::DAY : $trafficInterval;
     $time = $interval->startOf($date)->getTimestamp();
 
     $query = 'INSERT INTO meta (time, id, interval, category, key, value)

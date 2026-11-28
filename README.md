@@ -90,12 +90,12 @@ I'm not a legal expert and cannot provide any legal advice regarding GDPR. Howev
 
 ### Meta
 
-| uuid         | time        | interval | category | key     | value |
-| :----------- | :---------- | :------- | :------- | :------ | :---- |
-| site://      | <this week> | week     | Browser  | Firefox | 1     |
-| page://about | <this week> | week     | OS       | Windows | 1     |
+| uuid         | time       | interval | category | key     | value |
+| :----------- | :--------- | :------- | :------- | :------ | :---- |
+| site://      | <this day> | day      | Browser  | Firefox | 1     |
+| page://about | <this day> | day      | OS       | Windows | 1     |
 
-Metadata such as browser and OS are also grouped per time interval but stored less granularly.
+Metadata such as browser and OS is grouped per time interval as well. It's only collected for visits, not for every view. With the `hour` interval, metadata is stored per day.
 
 ### Unique Visitor Tracking
 
