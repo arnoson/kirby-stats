@@ -39,7 +39,7 @@ class StatsView {
       $urls['last'] = "stats/$intervalParam/{$lastParam}$pageParam";
     }
     if ($hasNext) {
-      $urls['next'] = "stats/$intervalParam/$nextParam/$pageParam";
+      $urls['next'] = "stats/$intervalParam/{$nextParam}$pageParam";
     }
 
     // Labels
@@ -47,9 +47,7 @@ class StatsView {
       $interval === Interval::DAY &&
       $current == (new DateTimeImmutable())->setTime(0, 0);
     $labels = [
-      'date' => $isToday
-        ? t('arnoson.kirby-stats.today')
-        : $interval->label($current),
+      'date' => $isToday ? t('today') : $interval->label($current),
     ];
 
     // Stats
@@ -59,16 +57,21 @@ class StatsView {
       default => Interval::DAY,
     };
     $stats = KirbyStats::data($from, $to, $dataInterval, $id);
-    $page = $id ? ['id' => $id, 'title' => Helpers::pathTitle($id)] : null;
 
     return [
       'component' => 'kirby-stats-main-view',
+      'breadcrumb' => static::breadcrumb(
+        $id,
+        "stats/$intervalParam/{$currentParam}$pageParam",
+      ),
       'props' => [
         'stats' => $stats,
+        'totals' => KirbyStats::comparison($from, $to, $last, $id),
         'labels' => $labels,
         'urls' => $urls,
-        'page' => $page,
+        'page' => static::pageProps($id),
         'multiLang' => kirby()->multilang(),
+        'current' => $isToday ? 'today' : $interval->name(),
       ],
     ];
   }
@@ -82,7 +85,10 @@ class StatsView {
       '12-months' => ['-12 months', '12-months', Interval::MONTH],
     };
     $label = t("arnoson.kirby-stats.$name");
-    $from = $to->modify($modifier);
+    // Whole entries of the interval: the running one counts, the oldest
+    // partial one doesn't. The last 12 months end with the current month.
+    $to = static::ceil($interval, $to);
+    $from = static::ceil($interval, $to->modify($modifier));
 
     // For a single day view, users can navigate using prev/next buttons.
     // However, for ranges like "last 7 days" or "last 30 days", navigation
@@ -98,17 +104,66 @@ class StatsView {
     ];
 
     $stats = KirbyStats::data($from, $to, $interval, $id);
-    $page = $id ? ['id' => $id, 'title' => Helpers::pathTitle($id)] : null;
+    $pageParam = $id ? '/page/' . static::encodePageParam($id) : '';
 
     return [
       'component' => 'kirby-stats-main-view',
+      'breadcrumb' => static::breadcrumb($id, "stats/{$range}$pageParam"),
       'props' => [
         'stats' => $stats,
+        'totals' => KirbyStats::comparison(
+          $from,
+          $to,
+          $from->modify($modifier),
+          $id,
+        ),
         'labels' => ['date' => $label],
         'urls' => $urls,
-        'page' => $page ?? null,
+        'page' => static::pageProps($id),
         'multiLang' => kirby()->multilang(),
+        'current' => $range,
       ],
+    ];
+  }
+
+  /**
+   * Returns the date if it starts an entry of the interval, or the start of the
+   * next entry.
+   */
+  protected static function ceil(
+    Interval $interval,
+    DateTimeImmutable $date,
+  ): DateTimeImmutable {
+    return $interval->startOf($date) == $date
+      ? $date
+      : $interval->startOfNext($date);
+  }
+
+  /**
+   * Adds the filtered page to the breadcrumb after the area.
+   */
+  protected static function breadcrumb(?string $id, string $link): array {
+    if (!$id) {
+      return [];
+    }
+
+    return [['label' => Helpers::pathTitle($id), 'link' => $link]];
+  }
+
+  /**
+   * The page filter with a link to the page in the Panel, if it exists.
+   */
+  protected static function pageProps(?string $id = null): ?array {
+    if (!$id) {
+      return null;
+    }
+
+    $page = page($id === '/home' ? option('home', 'home') : $id);
+
+    return [
+      'id' => $id,
+      'title' => Helpers::pathTitle($id),
+      'link' => $page?->panel()->url(true),
     ];
   }
 
@@ -174,7 +229,7 @@ class StatsView {
 }
 
 return fn() => [
-  'label' => 'Stats',
+  'label' => 'arnoson.kirby-stats.title',
   'icon' => 'chart',
   'menu' => true,
   'link' => 'stats',

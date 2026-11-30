@@ -1,0 +1,27 @@
+title: Statistik
+overview: Översikt
+views: Visningar
+visits: Besök
+visitors: Besökare
+views-per-visit: Visningar per besök
+change: '{change} jämfört med föregående period'
+devices: Enheter
+device: Enhetstyp
+device.desktop: Dator
+device.mobile: Mobil
+device.tablet: Surfplatta
+device.other: Övrigt
+browser: Webbläsare
+os: Operativsystem
+sources: Källor
+source: Källa
+direct: Direkt
+no-data: Ingen data för den här perioden
+
+# interval, Kirby translates hour, day, month and year
+week: Vecka
+
+# range, Kirby translates today
+7-days: Senaste 7 dagarna
+30-days: Senaste 30 dagarna
+12-months: Senaste 12 månaderna

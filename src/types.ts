@@ -53,10 +53,21 @@ export type Stats = {
     browser: Record<string, number>
     os: Record<string, number>
     language: Record<string, number>
+    device: Record<string, number>
+    source: Record<string, number>
   }
+}
+
+export type Counts = Record<Type, number>
+
+export type Totals = {
+  current: Counts
+  compared: Counts | null
+  previous: Counts | null
 }
 
 export type Page = {
   title: string
   id: string
+  link?: string
 }

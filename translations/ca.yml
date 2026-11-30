@@ -1,0 +1,27 @@
+title: Estadístiques
+overview: Resum
+views: Visualitzacions
+visits: Visites
+visitors: Visitants
+views-per-visit: Visualitzacions per visita
+change: '{change} respecte al període anterior'
+devices: Dispositius
+device: Tipus de dispositiu
+device.desktop: Escriptori
+device.mobile: Mòbil
+device.tablet: Tauleta
+device.other: Altres
+browser: Navegador
+os: Sistema operatiu
+sources: Fonts
+source: Font
+direct: Directe
+no-data: No hi ha dades per a aquest període
+
+# interval, Kirby translates hour, day, month and year
+week: Setmana
+
+# range, Kirby translates today
+7-days: Últims 7 dies
+30-days: Últims 30 dies
+12-months: Últims 12 mesos

@@ -1,5 +1,6 @@
 <?php
 
+use arnoson\KirbyStats\KirbyStats;
 use Kirby\Cms\App;
 use Kirby\Data\Yaml;
 use Kirby\Filesystem\Dir;
@@ -12,7 +13,16 @@ App::plugin('arnoson/kirby-stats', [
     'database' => kirby()->root('logs') . '/kirby-stats/stats.sqlite',
     'interval' => 'day',
     'sessionDuration' => 60 * 60 * 6, // 6 hours
+    'inject' => false,
   ],
+  'assets' => ['stats.js' => __DIR__ . '/stats.js'],
+  'hooks' => [
+    'page.render:after' => fn(
+      string $contentType,
+      string $html,
+    ) => KirbyStats::inject($contentType, $html),
+  ],
+  'snippets' => ['kirby-stats' => __DIR__ . '/snippets/kirby-stats.php'],
   'routes' => include __DIR__ . '/routes/routes.php',
   'areas' => include __DIR__ . '/areas/areas.php',
   'translations' => A::keyBy(

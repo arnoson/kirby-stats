@@ -17,11 +17,23 @@ composer require arnoson/kirby-stats
 
 ## Usage
 
-Copy the [stats.js](https://github.com/arnoson/kirby-stats/tree/main/stats.js) file from the plugin folder into Kirby's asset folder. Then include the file in your templates:
+Add the tracking script to the `<head>` of your templates:
 
 ```php
-<?= js('assets/stats.js', ['defer']) ?>
+<?php snippet('kirby-stats'); ?>
 ```
+
+The snippet loads the plugin's `stats.js` and outputs nothing while the `enabled` option is `false`. Pass extra script attributes, like a CSP nonce, as `attrs`:
+
+```php
+<?php snippet('kirby-stats', ['attrs' => ['nonce' => $nonce]]); ?>
+```
+
+The script waits for the first click, scroll, key press, mouse move or touch, so most bots aren't counted. Reloads aren't counted either. Client-side navigation through `history.pushState()` and the browser's back and forward buttons counts as a new page view when the path changes. A new query or hash on the same page doesn't.
+
+To load the script without editing templates, turn on the `inject` option. The plugin then adds the snippet's output to every HTML page Kirby renders, before `</head>`, or before `<body>` when an HTML minifier drops `</head>`. Pages that already call the snippet keep one script. Use the snippet when you need a nonce or a specific position.
+
+If you bundle your own scripts, you can copy [stats.js](https://github.com/arnoson/kirby-stats/tree/main/stats.js) or [the source](https://github.com/arnoson/kirby-stats/tree/main/src/stats.ts) instead. Without the snippet, the script sends to `/kirby-stats` on the current host.
 
 Also see the [example folder](https://github.com/arnoson/kirby-stats/tree/main/example) for a full example.
 
@@ -47,7 +59,10 @@ Also see the [example folder](https://github.com/arnoson/kirby-stats/tree/main/e
 
     // When to treat a request as a new visit. In this case, if the same user
     // visits again after more than six hours, we store it as a new visit.
-    'sessionDuration' = 60 * 60 * 6 // in seconds, default is 6 hours
+    'sessionDuration' => 60 * 60 * 6, // in seconds, default is 6 hours
+
+    // Add the tracking script to every HTML page without the snippet.
+    'inject' => false, // default
   ],
 ];
 ```
@@ -62,6 +77,12 @@ fetch(`/kirby-stats/page/${path}`, { keepalive: true }) // increase page counter
 fetch(`/kirby-stats/site`, { keepalive: true }) // increase total page counters and unique visitors
 ```
 
+To record where a visit came from, send the `Kirby-Stats-Source` header with the first page view: the referring host, a campaign tag like `utm_source`, or an empty value for a direct visit. Encode it with `encodeURIComponent()`. Leave the header out for navigation within the site. Don't add the source to the URL, because the browser caches each endpoint URL to recognize visits.
+
+## Panel
+
+The **Statistics** area starts with an overview of visitors, visits, views and views per visit for the selected period, each compared with the period before. While a period is still running, the comparison covers its finished hours or days and the same stretch of the previous period. The tabs choose the metric for the chart and the pages table. Pages, sources, device types, browsers, operating systems and languages are listed below. The area is translated into every Panel language Kirby ships.
+
 ## Privacy
 
 I'm not a legal expert and cannot provide any legal advice regarding GDPR. However, I can explain what data the plugin collects: For each page view, various counters are incremented within a specified time interval. For instance, after the first user visits your about page, the data might look like this:
@@ -75,12 +96,14 @@ I'm not a legal expert and cannot provide any legal advice regarding GDPR. Howev
 
 ### Meta
 
-| uuid         | time        | interval | category | key     | value |
-| :----------- | :---------- | :------- | :------- | :------ | :---- |
-| site://      | <this week> | week     | Browser  | Firefox | 1     |
-| page://about | <this week> | week     | OS       | Windows | 1     |
+| uuid         | time       | interval | category | key     | value |
+| :----------- | :--------- | :------- | :------- | :------ | :---- |
+| site://      | <this day> | day      | Browser  | Firefox | 1     |
+| page://about | <this day> | day      | OS       | Windows | 1     |
 
-Metadata such as browser and OS are also grouped per time interval but stored less granularly.
+Metadata such as browser, OS, device type (desktop, mobile, tablet or other) and source is grouped per time interval as well. It's only collected for visits, not for every view. With the `hour` interval, metadata is stored per day.
+
+The source is the host of the referring page, never its path or query, or a campaign tag from the `utm_source` or `ref` query parameter. A visit without a referrer counts as direct. Navigation within the site has no source.
 
 ### Unique Visitor Tracking
 

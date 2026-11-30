@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { Label, LineChart } from 'chartist'
 import 'chartist/dist/index.css'
-import { computed, onMounted, ref, watch } from 'vue'
-import { Page, Stats, Type } from '../types'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Stats, Type } from '../types'
 
-const props = defineProps<{ stats: Stats; type: Type; page?: Page }>()
-const emit = defineEmits<{ (event: 'update:type', value: Type): void }>()
+const props = defineProps<{
+  stats: Stats
+  type: Type
+}>()
 
 let chart: LineChart | undefined
 const chartistContainer = ref(null)
@@ -79,10 +81,11 @@ onMounted(() => {
 })
 
 watch(data, (value) => chart?.update(value))
+onBeforeUnmount(() => chart?.detach())
 </script>
 
 <template>
-  <section class="k-section">
+  <section class="kirby-stats-section">
     <div class="kirby-stats-chart k-stat">
       <div class="kirby-stats-chartist-container" ref="chartistContainer"></div>
     </div>
@@ -92,11 +95,7 @@ watch(data, (value) => chart?.update(value))
 <style>
 .kirby-stats-chart {
   overflow: hidden;
-  padding: 0rem 3rem 0.3rem 0.7rem;
-
-  .k-button.active {
-    color: blue;
-  }
+  padding: var(--spacing-3) 3rem 0.3rem 0.7rem;
 
   svg {
     overflow: visible;
@@ -150,11 +149,7 @@ watch(data, (value) => chart?.update(value))
 }
 
 .kirby-stats-chartist-container {
-  padding-top: 2rem;
+  padding-top: var(--spacing-6);
   height: 400px;
-}
-
-.kirby-stats-type-button:not(.active):not(:hover) {
-  color: var(--color-text-dimmed);
 }
 </style>

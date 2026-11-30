@@ -1,0 +1,27 @@
+title: Στατιστικά
+overview: Επισκόπηση
+views: Προβολές
+visits: Επισκέψεις
+visitors: Επισκέπτες
+views-per-visit: Προβολές ανά επίσκεψη
+change: '{change} σε σχέση με την προηγούμενη περίοδο'
+devices: Συσκευές
+device: Τύπος συσκευής
+device.desktop: Υπολογιστής
+device.mobile: Κινητό
+device.tablet: Tablet
+device.other: Άλλο
+browser: Πρόγραμμα περιήγησης
+os: Λειτουργικό σύστημα
+sources: Πηγές
+source: Πηγή
+direct: Άμεση
+no-data: Δεν υπάρχουν δεδομένα για αυτή την περίοδο
+
+# interval, Kirby translates hour, day, month and year
+week: Εβδομάδα
+
+# range, Kirby translates today
+7-days: Τελευταίες 7 ημέρες
+30-days: Τελευταίες 30 ημέρες
+12-months: Τελευταίοι 12 μήνες

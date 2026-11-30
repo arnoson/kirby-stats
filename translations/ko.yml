@@ -1,0 +1,27 @@
+title: 통계
+overview: 개요
+views: 조회수
+visits: 방문수
+visitors: 방문자
+views-per-visit: 방문당 조회수
+change: '이전 기간 대비 {change}'
+devices: 기기
+device: 기기 유형
+device.desktop: 데스크톱
+device.mobile: 모바일
+device.tablet: 태블릿
+device.other: 기타
+browser: 브라우저
+os: 운영 체제
+sources: 유입 경로
+source: 유입 경로
+direct: 직접
+no-data: 이 기간에 대한 데이터가 없습니다
+
+# interval, Kirby translates hour, day, month and year
+week: 주
+
+# range, Kirby translates today
+7-days: 최근 7일
+30-days: 최근 30일
+12-months: 최근 12개월

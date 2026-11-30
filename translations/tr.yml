@@ -1,0 +1,27 @@
+title: İstatistikler
+overview: Genel bakış
+views: Görüntülemeler
+visits: Ziyaretler
+visitors: Ziyaretçiler
+views-per-visit: Ziyaret başına görüntüleme
+change: 'Önceki döneme göre {change}'
+devices: Cihazlar
+device: Cihaz türü
+device.desktop: Masaüstü
+device.mobile: Mobil
+device.tablet: Tablet
+device.other: Diğer
+browser: Tarayıcı
+os: İşletim sistemi
+sources: Kaynaklar
+source: Kaynak
+direct: Doğrudan
+no-data: Bu dönem için veri yok
+
+# interval, Kirby translates hour, day, month and year
+week: Hafta
+
+# range, Kirby translates today
+7-days: Son 7 gün
+30-days: Son 30 gün
+12-months: Son 12 ay

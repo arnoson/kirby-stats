@@ -1,26 +1,27 @@
+title: Statistik
+overview: Übersicht
 views: Aufrufe
 visits: Besuche
-visitors: Besucher:innen
+visitors: 'Besucher:innen'
+views-per-visit: Aufrufe pro Besuch
+change: '{change} gegenüber dem Vorzeitraum'
 devices: Geräte
+device: Gerätetyp
+device.desktop: Desktop
+device.mobile: Mobil
+device.tablet: Tablet
+device.other: Andere
 browser: Browser
-language: Sprache
 os: Betriebssystem
+sources: Quellen
+source: Quelle
+direct: Direkt
 no-data: Keine Daten für diesen Zeitraum
 
-# total
-total-views: <strong>{views}</strong> Aufrufe insgesamt
-total-visits: <strong>{visits}</strong> Besuche insgesamt
-total-visitors: <strong>{visitors}</strong> Besucher:innen insgesamt
-
-# interval
-hour: Stunde
-day: Tag
+# interval, Kirby translates hour, day, month and year
 week: Woche
-month: Monat
-year: Jahr
 
-# range
-today: Heute
-7-days: Letzten 7 Tage
-30-days: Letzten 30 Tage
-12-months: Letzten 12 Monate
+# range, Kirby translates today
+7-days: Letzte 7 Tage
+30-days: Letzte 30 Tage
+12-months: Letzte 12 Monate

@@ -1,23 +1,22 @@
 <script setup lang="ts">
-import { usePanel } from 'kirbyuse'
 import { computed, ref } from 'vue'
-import browserSection from '../components/browser-section.vue'
 import chartSection from '../components/chart-section.vue'
 import dateNavigation from '../components/date-navigation.vue'
-import osSection from '../components/os-section.vue'
+import metaTable from '../components/meta-table.vue'
 import pagesSection from '../components/pages-section.vue'
-import { Page, Stats, Type, Urls } from '../types'
-import LanguageSection from '../components/language-section.vue'
+import { Counts, Page, Stats, Totals, Type, Urls } from '../types'
 
 const props = defineProps<{
   stats: Stats
+  totals: Totals
   urls: Urls
   labels: Record<string, string>
   page: Page
   multiLang: boolean
+  current?: string
 }>()
 
-const { t } = usePanel()
+const { t } = window.panel
 const selectedType = ref<Type>('visitors')
 const type = computed(() => {
   // Visitors can only be stored on the whole site, not per page.
@@ -25,7 +24,29 @@ const type = computed(() => {
   return selectedType.value
 })
 const isSite = computed(() => !props.page)
-const panel = usePanel()
+
+// Visitors are only stored for the whole site, so a page has two tabs.
+const tabs = computed(() =>
+  (['visitors', 'visits', 'views'] as Type[])
+    .filter((name) => isSite.value || name !== 'visitors')
+    .map((name) => ({
+      name,
+      label: t(`arnoson.kirby-stats.${name}`),
+      click: () => (selectedType.value = name),
+    })),
+)
+
+// Kirby translation codes like `pt_BR` or `sr@latin` become locale tags.
+const locale = (() => {
+  const code = String(window.panel.translation?.code ?? 'en')
+    .replace('@latin', '-Latn')
+    .replace('_', '-')
+  try {
+    return Intl.getCanonicalLocales(code)[0] ?? 'en'
+  } catch {
+    return 'en'
+  }
+})()
 
 // We could use the user locale here, but some languages don't support compact
 // number representation. E.g. in german 1300 is still 1300 instead of 1.3k.
@@ -37,212 +58,174 @@ const compactNumber = (n: number) =>
     maximumFractionDigits: 1,
   }).format(n)
 
-const total = computed(() => {
-  const id = props.page?.id ?? 'site://'
-
-  if (id === 'site://') {
-    // For site view, aggregate views and visits from all pages.
-    const allEntries = Object.values(props.stats.totalTraffic)
-    const totalViews = allEntries.reduce((sum, entry) => sum + entry.views, 0)
-    const totalVisits = allEntries.reduce((sum, entry) => sum + entry.visits, 0)
-
-    // Visitors are tracked at site level.
-    const siteEntry = props.stats.totalTraffic['site://']
-    const totalVisitors = siteEntry?.visitors ?? 0
-    return {
-      views: compactNumber(totalViews),
-      visits: compactNumber(totalVisits),
-      visitors: compactNumber(totalVisitors),
-    }
-  } else {
-    // For page view, use the specific page's traffic data
-    const traffic = props.stats.totalTraffic[id]
-    return {
-      views: compactNumber(traffic?.views ?? 0),
-      visits: compactNumber(traffic?.visits ?? 0),
-      visitors: compactNumber(traffic?.visitors ?? 0),
-    }
-  }
+const ratio = new Intl.NumberFormat(locale, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 })
+
+const percent = new Intl.NumberFormat(locale, {
+  style: 'percent',
+  signDisplay: 'exceptZero',
+  maximumFractionDigits: 0,
+})
+
+type Metric = Type | 'views-per-visit'
+
+const count = (counts: Counts | null, metric: Metric): number | null => {
+  if (!counts) return null
+  if (metric !== 'views-per-visit') return counts[metric]
+  return counts.visits ? counts.views / counts.visits : null
+}
+
+// The change of the finished part of the period against the same part of the
+// previous period, or `null` without a previous value.
+const change = (metric: Metric): number | null => {
+  const current = count(props.totals.compared, metric)
+  const previous = count(props.totals.previous, metric)
+  if (current === null || !previous) return null
+  return (current - previous) / previous
+}
+
+// The overview shows every metric of the period. Visitors are only stored for
+// the whole site.
+const reports = computed(() => {
+  const metrics: Metric[] = isSite.value
+    ? ['visitors', 'visits', 'views', 'views-per-visit']
+    : ['visits', 'views', 'views-per-visit']
+
+  return metrics.map((metric) => {
+    const value = count(props.totals.current, metric)
+    const diff = change(metric)
+    const rounded = diff === null ? 0 : Math.round(diff * 100)
+
+    return {
+      label: t(`arnoson.kirby-stats.${metric}`),
+      value:
+        metric === 'views-per-visit'
+          ? value === null
+            ? '–'
+            : ratio.format(value)
+          : compactNumber(value ?? 0),
+      info:
+        diff === null
+          ? undefined
+          : t('arnoson.kirby-stats.change', { change: percent.format(diff) }),
+      theme: rounded === 0 ? undefined : rounded > 0 ? 'positive' : 'negative',
+    }
+  })
+})
+
+const sourceName = (key: string) =>
+  key === '' ? t('arnoson.kirby-stats.direct') : key
+
+const deviceName = (key: string) =>
+  t(`arnoson.kirby-stats.device.${key}`, null, key)
 </script>
 
 <template>
   <k-panel-inside class="kirby-stats-main-view">
     <k-header>
-      Stats
+      {{ t('arnoson.kirby-stats.title') }}
       <template #buttons>
-        <k-tag
-          v-if="page"
-          style="align-self: center"
-          removable
-          @remove="
-            // @ts-ignore
-            $go(props.urls.withoutPage)
-          "
-        >
-          Page: <b>{{ page.title ?? page.id }}</b>
-        </k-tag>
-        <date-navigation :urls="urls" :labels="labels" />
+        <k-button-group v-if="page" layout="collapsed">
+          <k-button
+            icon="page"
+            :link="page.link"
+            :text="page.title ?? page.id"
+            class="kirby-stats-page-button"
+            size="sm"
+            variant="filled"
+          />
+          <k-button
+            icon="cancel-small"
+            :link="urls.withoutPage"
+            :title="t('remove')"
+            size="sm"
+            variant="filled"
+          />
+        </k-button-group>
+        <date-navigation :urls="urls" :labels="labels" :current="current" />
       </template>
     </k-header>
 
-    <div class="kirby-stats-tabs">
-      <div class="k-tabs" style="margin-bottom: var(--spacing-6)">
-        <div class="k-tabs-tab" v-if="!page">
-          <k-button
-            variant="dimmed"
-            class="k-tabs-button"
-            :current="type === 'visitors'"
-            @click="selectedType = 'visitors'"
-          >
-            {{ panel.t('arnoson.kirby-stats.visitors') }}
-          </k-button>
-        </div>
-        <div class="k-tabs-tab">
-          <k-button
-            variant="dimmed"
-            class="k-tabs-button"
-            :current="type === 'visits'"
-            @click="selectedType = 'visits'"
-          >
-            {{ panel.t('arnoson.kirby-stats.visits') }}
-          </k-button>
-        </div>
-        <div class="k-tabs-tab">
-          <k-button
-            variant="dimmed"
-            class="k-tabs-button"
-            :current="type === 'views'"
-            @click="selectedType = 'views'"
-          >
-            {{ panel.t('arnoson.kirby-stats.views') }}
-          </k-button>
-        </div>
-      </div>
-      <div class="kirby-stats-total">
-        <k-box
-          v-if="isSite"
-          theme="info"
-          :html="true"
-          :data-show="type === 'visitors'"
-          :text="
-            panel.t('arnoson.kirby-stats.total-visitors', {
-              visitors: total.visitors,
-            })
-          "
-        />
-        <k-box
-          theme="info"
-          :html="true"
-          :data-show="type === 'visits'"
-          :text="
-            panel.t('arnoson.kirby-stats.total-visits', {
-              visits: total.visits,
-            })
-          "
-        />
-        <k-box
-          theme="info"
-          :html="true"
-          :data-show="type === 'views'"
-          :text="
-            panel.t('arnoson.kirby-stats.total-views', {
-              views: total.views,
-            })
-          "
-        />
-      </div>
-    </div>
+    <k-tabs :tab="type" :tabs="tabs" />
 
-    <chart-section :stats="stats" :page="page" :type="type" />
+    <k-section :label="t('arnoson.kirby-stats.overview')">
+      <k-stats :reports="reports" />
+    </k-section>
 
-    <section class="k-section">
-      <k-grid style="gap: 1.5rem">
-        <k-column width="1/2">
-          <section class="k-section" style="padding-bottom: 1.5rem">
-            <header
-              class="k-section-header"
-              style="min-height: var(--height-xs)"
-            >
-              <k-headline>{{ t('arnoson.kirby-stats.devices') }}</k-headline>
-            </header>
-            <browser-section :stats="stats" />
-            <os-section :stats="stats" />
-            <language-section v-if="multiLang" :stats="stats" />
-          </section>
-        </k-column>
-        <k-column width="1/2">
-          <pages-section
-            :stats="stats"
-            :urls="urls"
-            :type="type"
-            :page="page"
-            :labels="labels"
+    <k-section :label="t(`arnoson.kirby-stats.${type}`)">
+      <chart-section :stats="stats" :type="type" />
+    </k-section>
+
+    <k-grid class="kirby-stats-columns">
+      <k-column width="1/2">
+        <pages-section
+          :stats="stats"
+          :urls="urls"
+          :type="type"
+          :page="page"
+          :labels="labels"
+        />
+      </k-column>
+      <k-column width="1/2">
+        <k-section :label="t('arnoson.kirby-stats.sources')">
+          <meta-table
+            :data="stats.meta.source"
+            :label="t('arnoson.kirby-stats.source')"
+            :name="sourceName"
           />
-        </k-column>
-      </k-grid>
-    </section>
+        </k-section>
+        <k-section :label="t('arnoson.kirby-stats.devices')">
+          <meta-table
+            :data="stats.meta.device"
+            :label="t('arnoson.kirby-stats.device')"
+            :name="deviceName"
+          />
+          <meta-table
+            :data="stats.meta.browser"
+            :label="t('arnoson.kirby-stats.browser')"
+          />
+          <meta-table
+            :data="stats.meta.os"
+            :label="t('arnoson.kirby-stats.os')"
+          />
+          <meta-table
+            v-if="multiLang"
+            :data="stats.meta.language"
+            :label="t('language')"
+          />
+        </k-section>
+      </k-column>
+    </k-grid>
   </k-panel-inside>
 </template>
 
 <style>
+/* Kirby 6 does not pass the scope attribute to the view root, so these
+   styles stay global and are namespaced instead. */
 .kirby-stats-main-view {
-  .k-header-buttons {
-    max-width: 100%;
-  }
-
-  .k-tag {
-    flex: 1;
-    overflow: hidden;
-  }
-}
-</style>
-
-<style scoped>
-.kirby-stats-main-view {
-  /* Color tints in increments of 50 are only available since Kirby 5 */
+  /* Kirby 6 dropped the --color-blue shortcut, which was blue-600. */
   --kirby-stats-color-chart: light-dark(
-    var(--color-blue),
-    var(--color-blue-650, var(--color-blue-700))
+    var(--color-blue-600),
+    var(--color-blue-650)
   );
-
-  .k-button[data-disabled] {
-    opacity: 0.5;
-    pointer-events: none;
-    cursor: default;
-  }
-
-  .k-table {
-    tr td:nth-child(2) {
-      text-align: right;
-    }
-
-    tr th:nth-child(2) {
-      text-align: center;
-    }
-  }
 }
 
-.kirby-stats-tabs {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 1rem;
+.kirby-stats-main-view .kirby-stats-columns {
+  gap: var(--spacing-6);
 }
 
-/* To prevent the boxes from jumping when changing the type, we stack them
-all on top of each other and only hide them. This way each box takes up the
-width of the largest box. */
-.kirby-stats-total {
-  display: grid;
+/* Sections with and without filter buttons keep their tables aligned. */
+.kirby-stats-main-view .k-section-header {
+  min-height: var(--height-xs);
+}
 
-  > * {
-    grid-area: 1/1;
-    justify-content: center;
-  }
+.kirby-stats-main-view .kirby-stats-page-button {
+  max-width: 20rem;
+}
 
-  > *:not([data-show]) {
-    visibility: hidden;
-  }
+.kirby-stats-section {
+  margin-bottom: var(--spacing-6);
 }
 </style>

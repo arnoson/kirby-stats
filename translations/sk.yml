@@ -1,0 +1,27 @@
+title: Štatistiky
+overview: Prehľad
+views: Zobrazenia
+visits: Návštevy
+visitors: Návštevníci
+views-per-visit: Zobrazenia na návštevu
+change: '{change} oproti predchádzajúcemu obdobiu'
+devices: Zariadenia
+device: Typ zariadenia
+device.desktop: Počítač
+device.mobile: Mobil
+device.tablet: Tablet
+device.other: Ostatné
+browser: Prehliadač
+os: Operačný systém
+sources: Zdroje
+source: Zdroj
+direct: Priamy prístup
+no-data: Pre toto obdobie nie sú k dispozícii žiadne údaje
+
+# interval, Kirby translates hour, day, month and year
+week: Týždeň
+
+# range, Kirby translates today
+7-days: Posledných 7 dní
+30-days: Posledných 30 dní
+12-months: Posledných 12 mesiacov

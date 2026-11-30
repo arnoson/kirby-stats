@@ -1,0 +1,27 @@
+title: Statistika
+overview: Apžvalga
+views: Peržiūros
+visits: Apsilankymai
+visitors: Lankytojai
+views-per-visit: Peržiūros per apsilankymą
+change: '{change}, palyginti su ankstesniu laikotarpiu'
+devices: Įrenginiai
+device: Įrenginio tipas
+device.desktop: Kompiuteris
+device.mobile: Mobilusis
+device.tablet: Planšetė
+device.other: Kita
+browser: Naršyklė
+os: Operacinė sistema
+sources: Šaltiniai
+source: Šaltinis
+direct: Tiesioginis
+no-data: Šiam laikotarpiui duomenų nėra
+
+# interval, Kirby translates hour, day, month and year
+week: Savaitė
+
+# range, Kirby translates today
+7-days: Paskutinės 7 dienos
+30-days: Paskutinės 30 dienų
+12-months: Paskutiniai 12 mėnesių

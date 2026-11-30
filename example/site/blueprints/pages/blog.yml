@@ -1,2 +1,11 @@
 title: Blog
-preset: pages
+
+fields:
+  drafts:
+    label: pages.status.draft
+    type: pagelist
+    status: drafts
+  listed:
+    label: pages.status.listed
+    type: pagelist
+    status: listed

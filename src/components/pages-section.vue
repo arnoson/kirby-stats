@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePanel } from 'kirbyuse'
 import { computed, ref, watch } from 'vue'
 import { Page, Stats, Type } from '../types'
 
@@ -11,7 +10,7 @@ const props = defineProps<{
   page?: Page
 }>()
 
-const { t } = usePanel()
+const { t } = window.panel
 const isSearching = ref(false)
 const searchQuery = ref('')
 
@@ -37,7 +36,7 @@ const rows = computed<Row[]>(() => {
       percent: Math.round(totalCount ? (entry[key] / totalCount) * 100 : 0),
       url: props.urls.withPage?.replace('{{slug}}', encodePageParam(entry.id)),
     }))
-    .sort((a, b) => b.percent - a.percent)
+    .sort((a, b) => b.count - a.count)
 })
 
 const filteredRows = computed(() => {
@@ -66,30 +65,41 @@ const encodePageParam = (str: string) =>
   (str.startsWith('/') ? str.slice(1) : str).replaceAll('/', '+')
 
 watch(filteredRows, () => paginate({ page: 1 }))
+
+// The Panel keeps this component when switching to a single page's stats,
+// where the filter button is disabled. Close the filter so no input remains.
+watch(
+  () => rows.value.length <= 1,
+  (single) => {
+    if (single) isSearching.value = false
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
-  <section class="k-section">
-    <header class="k-section-header">
-      <k-headline>{{ t('pages') }}</k-headline>
-      <k-button
-        :disabled="rows.length <= 1"
-        icon="filter"
-        variant="filled"
-        size="xs"
-        @click="isSearching = !isSearching"
-      >
-        {{ t('filter') }}
-      </k-button>
-    </header>
+  <k-section
+    :label="t('pages')"
+    :buttons="[
+      {
+        icon: 'filter',
+        text: t('filter'),
+        current: isSearching,
+        disabled: rows.length <= 1,
+        responsive: true,
+        click: () => (isSearching = !isSearching),
+      },
+    ]"
+  >
     <k-input
       v-if="isSearching"
-      class="k-models-section-search"
-      type="text"
+      :autofocus="true"
+      :placeholder="t('filter') + ' …'"
+      :value="searchQuery"
+      class="k-modellist-field-search"
       icon="search"
-      placeholder="Filter …"
-      autofocus
-      v-model="searchQuery"
+      type="text"
+      @input="searchQuery = $event"
       @keydown.esc="isSearching = false"
     />
     <k-table
@@ -99,6 +109,7 @@ watch(filteredRows, () => paginate({ page: 1 }))
         name: { label: t('page'), type: 'kirby-stats-percent', mobile: true },
         count: {
           label: t('arnoson.kirby-stats.' + type) || capitalize(type),
+          align: 'right',
           width: '8em',
           mobile: true,
         },
@@ -108,7 +119,7 @@ watch(filteredRows, () => paginate({ page: 1 }))
       :empty="t('arnoson.kirby-stats.no-data')"
       @paginate="paginate"
     />
-  </section>
+  </k-section>
 </template>
 
 <style scoped>

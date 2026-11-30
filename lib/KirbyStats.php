@@ -148,8 +148,64 @@ class KirbyStats {
         if ($language) {
           static::increaseMeta($id, 'language', $language->code(), $date);
         }
+
+        if ($deviceType = static::deviceType($device)) {
+          static::increaseMeta($id, 'device', $deviceType, $date);
+        }
+
+        $source = static::source();
+        if ($source !== null) {
+          static::increaseMeta($id, 'source', $source, $date);
+        }
       }
     }
+  }
+
+  /**
+   * Groups the detected device into desktop, mobile, tablet or other.
+   */
+  protected static function deviceType(DeviceDetector $device): ?string {
+    return match (true) {
+      $device->isTablet() => 'tablet',
+      $device->isSmartphone(),
+      $device->isPhablet(),
+      $device->isFeaturePhone()
+        => 'mobile',
+      $device->isDesktop() => 'desktop',
+      $device->getDeviceName() !== '' => 'other',
+      default => null,
+    };
+  }
+
+  /**
+   * Returns the source the tracking script sends for the first page view of a
+   * visit: a campaign tag like `utm_source`, the referring host or an empty
+   * string for a direct visit. Internal navigation sends no source, which
+   * returns `null`. Only the host of a referrer is kept, never its path.
+   */
+  public static function source(): ?string {
+    // Like `If-Modified-Since`, read the header from `$_SERVER` so tests can
+    // mock it.
+    $header = $_SERVER['HTTP_KIRBY_STATS_SOURCE'] ?? null;
+    if (!is_string($header)) {
+      return null;
+    }
+
+    $source = trim(rawurldecode($header));
+    $source = preg_replace('/[\x00-\x1F\x7F]/u', '', $source) ?? '';
+    $source = Str::lower($source);
+
+    if (Str::contains($source, '://')) {
+      $source = parse_url($source, PHP_URL_HOST) ?: '';
+    }
+
+    $source = preg_replace('/^www\./', '', $source);
+    $source = mb_substr($source, 0, 64);
+
+    $host = explode(':', Str::lower($_SERVER['HTTP_HOST'] ?? ''))[0];
+    $host = preg_replace('/^www\./', '', $host);
+
+    return $source !== '' && $source === $host ? null : $source;
   }
 
   public static function handleVisitTracking(): bool {
@@ -223,14 +279,15 @@ class KirbyStats {
     string $key,
     DateTimeImmutable $date,
   ) {
-    // When storing traffic data hourly, for example, the most detailed view
-    // that we show in the panel is daily, since the chart displays data per
-    // hour during the day. Meta data (like browser or OS) is only shown as a
-    // daily aggregate, not per hour. Therefore, it's sufficient to store meta
-    // data at the next larger interval (e.g., daily if traffic is hourly),
-    // rather than matching the traffic data's resolution.
+    // When storing traffic data hourly, the most detailed view that we show in
+    // the panel is daily, since the chart displays data per hour during the
+    // day. Meta data (like browser or OS) is only shown as a daily aggregate,
+    // so hourly traffic stores daily meta data. Coarser traffic stores meta
+    // data at its own interval, so rolling ranges like the last 7 days cover
+    // the same days for traffic and meta data.
     $trafficInterval = Interval::fromName(static::option('interval', 'day'));
-    $interval = $trafficInterval->nextLargerInterval();
+    $interval =
+      $trafficInterval === Interval::HOUR ? Interval::DAY : $trafficInterval;
     $time = $interval->startOf($date)->getTimestamp();
 
     $query = 'INSERT INTO meta (time, id, interval, category, key, value)
@@ -255,6 +312,8 @@ class KirbyStats {
   ) {
     $id ??= 'site://';
     $isSite = $id === 'site://';
+    // The period ends before `$to`, so the next period's first entry isn't
+    // counted.
     $from = $interval->startOf($from);
     $to = $interval->startOf($to);
     $fromTime = $from->getTimestamp();
@@ -265,12 +324,18 @@ class KirbyStats {
     $bindings = $isSite ? [$fromTime, $toTime] : [$fromTime, $toTime, $id];
     $query = "SELECT id, category, key, SUM(value) AS total
       FROM meta
-      WHERE time BETWEEN ? AND ? $where
+      WHERE time >= ? AND time < ? $where
       GROUP BY category, key";
 
     /** @var Collection */
     $rows = static::db()->query($query, $bindings) ?: [];
-    $meta = ['browser' => [], 'os' => [], 'language' => []];
+    $meta = [
+      'browser' => [],
+      'os' => [],
+      'language' => [],
+      'device' => [],
+      'source' => [],
+    ];
     foreach ($rows as $row) {
       $category = $row->category();
       $key = $row->key();
@@ -287,7 +352,7 @@ class KirbyStats {
     $where = $isSite ? '' : 'AND id = ?';
     $bindings = $isSite ? [$fromTime, $toTime] : [$fromTime, $toTime, $id];
     $query = "SELECT * FROM traffic
-        WHERE time BETWEEN ? AND ? $where
+        WHERE time >= ? AND time < ? $where
         ORDER BY time ASC";
 
     /** @var Collection */
@@ -299,7 +364,7 @@ class KirbyStats {
     $where = $isSite ? '' : 'AND id = ?';
     $bindings = $isSite ? [$fromTime, $toTime] : [$fromTime, $toTime, $id];
     $query = "SELECT id, SUM(views) AS total_views, SUM(visits) AS total_visits, SUM(visitors) AS total_visitors from traffic
-      WHERE time BETWEEN ? AND ? $where
+      WHERE time >= ? AND time < ? $where
       GROUP BY id";
 
     /** @var Collection */
@@ -435,6 +500,78 @@ class KirbyStats {
     return $filledTraffic;
   }
 
+  /**
+   * Sums views, visits and visitors in the period from `$from` up to, but not
+   * including, `$to`. Without an id, the totals cover the whole site.
+   *
+   * @return array{views: int, visits: int, visitors: int}
+   */
+  public static function totals(
+    DateTimeImmutable $from,
+    DateTimeImmutable $to,
+    ?string $id = null,
+  ): array {
+    $isSite = $id === null || $id === 'site://';
+    $where = $isSite ? '' : 'AND id = ?';
+    $bindings = [$from->getTimestamp(), $to->getTimestamp()];
+    if (!$isSite) {
+      $bindings[] = $id;
+    }
+
+    $query = "SELECT SUM(views) AS views, SUM(visits) AS visits,
+      SUM(visitors) AS visitors FROM traffic
+      WHERE time >= ? AND time < ? $where";
+
+    $rows = static::db()->query($query, $bindings);
+    $row = $rows ? $rows->first() : null;
+
+    return [
+      'views' => intval($row?->views()),
+      'visits' => intval($row?->visits()),
+      'visitors' => intval($row?->visitors()),
+    ];
+  }
+
+  /**
+   * Totals of the current period, plus the totals to compare: the finished
+   * entries of the current period and the same stretch of the period before.
+   * A running hour or day isn't compared, because it would set part of an
+   * entry against a whole one. `compared` and `previous` are `null` when
+   * tracking started during the previous period or nothing has finished yet.
+   *
+   * @return array{current: array, compared: array|null, previous: array|null}
+   */
+  public static function comparison(
+    DateTimeImmutable $from,
+    DateTimeImmutable $to,
+    DateTimeImmutable $previousFrom,
+    ?string $id = null,
+  ): array {
+    $now = (new DateTimeImmutable())->setTimestamp(static::now());
+    $current = static::totals($from, $to, $id);
+    $isRunning = $now < $to;
+    $end = $isRunning ? max($from, static::interval()->startOf($now)) : $to;
+
+    if ($end <= $from || $previousFrom < static::getFirstTime()) {
+      return ['current' => $current, 'compared' => null, 'previous' => null];
+    }
+
+    $previousTo = $from;
+    if ($isRunning) {
+      $elapsed = $end->getTimestamp() - $from->getTimestamp();
+      $previousTo = min(
+        $previousFrom->setTimestamp($previousFrom->getTimestamp() + $elapsed),
+        $from,
+      );
+    }
+
+    return [
+      'current' => $current,
+      'compared' => $isRunning ? static::totals($from, $end, $id) : $current,
+      'previous' => static::totals($previousFrom, $previousTo, $id),
+    ];
+  }
+
   public static function getFirstTime(): DateTimeImmutable {
     $row = static::db()
       ->table('traffic')
@@ -443,6 +580,35 @@ class KirbyStats {
       ->first();
     $timeStamp = $row ? intval($row->time()) : 0;
     return (new DateTimeImmutable())->setTimestamp($timeStamp);
+  }
+
+  /**
+   * Inserts the tracking script before `</head>` while the `inject` option is
+   * on. HTML minifiers may drop the optional `</head>`, so the script then goes
+   * before `<body`, which still ends up in the head. Pages that already load
+   * it through the snippet stay unchanged.
+   */
+  public static function inject(string $contentType, string $html): string {
+    if ($contentType !== 'html' || !static::option('inject', false)) {
+      return $html;
+    }
+
+    $script = snippet('kirby-stats', [], true);
+    $asset = kirby()->plugin('arnoson/kirby-stats')->asset('stats.js');
+    $assetPath = explode('?', $asset->url())[0];
+    $position = stripos($html, '</head>');
+    if (
+      $position === false &&
+      preg_match('/<body[\s>]/i', $html, $match, PREG_OFFSET_CAPTURE)
+    ) {
+      $position = $match[0][1];
+    }
+
+    if (!$script || $position === false || Str::contains($html, $assetPath)) {
+      return $html;
+    }
+
+    return substr_replace($html, $script, $position, 0);
   }
 
   public static function clear() {

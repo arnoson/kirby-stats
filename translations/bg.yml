@@ -1,0 +1,27 @@
+title: Статистика
+overview: Общ преглед
+views: Прегледи
+visits: Посещения
+visitors: Посетители
+views-per-visit: Прегледи на посещение
+change: '{change} спрямо предходния период'
+devices: Устройства
+device: Тип устройство
+device.desktop: Настолен компютър
+device.mobile: Мобилно
+device.tablet: Таблет
+device.other: Друго
+browser: Браузър
+os: Операционна система
+sources: Източници
+source: Източник
+direct: Директно
+no-data: Няма данни за този период
+
+# interval, Kirby translates hour, day, month and year
+week: Седмица
+
+# range, Kirby translates today
+7-days: Последните 7 дни
+30-days: Последните 30 дни
+12-months: Последните 12 месеца

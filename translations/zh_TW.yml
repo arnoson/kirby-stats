@@ -1,0 +1,27 @@
+title: 統計
+overview: 總覽
+views: 瀏覽次數
+visits: 造訪次數
+visitors: 訪客
+views-per-visit: 每次造訪瀏覽次數
+change: '較前一期間 {change}'
+devices: 裝置
+device: 裝置類型
+device.desktop: 桌上型電腦
+device.mobile: 行動裝置
+device.tablet: 平板電腦
+device.other: 其他
+browser: 瀏覽器
+os: 作業系統
+sources: 來源
+source: 來源
+direct: 直接
+no-data: 此期間沒有資料
+
+# interval, Kirby translates hour, day, month and year
+week: 週
+
+# range, Kirby translates today
+7-days: 過去 7 天
+30-days: 過去 30 天
+12-months: 過去 12 個月
